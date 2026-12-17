@@ -1,0 +1,332 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!--
+    Version: 4.0.0.0
+    قازاقشا (Kazakh, Arabic script) — RTL
+    -->
+
+    <!--String Dictionary-->
+    <sys:String x:Key="OK">
+        جارايدى
+    </sys:String>
+    <sys:String x:Key="Cancel">
+        باس تارتۋ
+    </sys:String>
+    <sys:String x:Key="Refuse">
+        باس تارتۋ
+    </sys:String>
+    <sys:String x:Key="DonateBtn">
+        قايرىمدىلىق
+    </sys:String>
+    <sys:String x:Key="Exit">
+        شىعۋ
+    </sys:String>
+    <sys:String x:Key="UpdateNow">
+        ٴقازىر جاڭارتۋ
+    </sys:String>
+    <sys:String x:Key="Ignore">
+        ەلەمەۋ
+    </sys:String>
+    <sys:String x:Key="TitleName">
+        ‎CloudMoe Windows 10+‎ سيفرلىق بەلسەندىرۋ قۇرالى
+    </sys:String>
+    <sys:String x:Key="UpdateTitle">
+        جاڭا نۇسقا قولجەتىمدى!
+    </sys:String>
+    <sys:String x:Key="UpgradeFullVersionWindowsTitle">
+        Windows-تىڭ تولىق نۇسقاسىنا جاڭارتۋ
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateTitle">
+        قايتا ٴجۇكتەۋسىز جاماۋ قۇقىعىن باسقارۋ
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateEnableBtn">
+        قۇقىقتى قوسۋ
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateRestoreBtn">
+        ادەپكىگە قايتارۋ
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateStatus">
+        اعىمداعى كۇي: {0}
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateStatusEnabled">
+        قۇقىق قوسىلعان
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateStatusDefault">
+        جازىلىم بويىنشا (ادەپكى)
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateFailed">
+        وپەراتسيا ٴساتسىز اياقتالدى، باعدارلامانى باسقارۋشى رەتىندە ىسكە قوسىڭىز.
+    </sys:String>
+    <sys:String x:Key="CurrentVersion">
+        اعىمداعى نۇسقا
+    </sys:String>
+    <sys:String x:Key="LatestVersion">
+        سوڭعى نۇسقا
+    </sys:String>
+    <sys:String x:Key="Select_target_SKU">
+        ماقساتتى SKU تاڭداڭىز (ادەپكى: اعىمداعى SKU)
+    </sys:String>
+    <sys:String x:Key="Input_target_SKU">
+        ماقساتتى SKU ونىم كىلتىن ەنگىزىڭىز
+    </sys:String>
+    <sys:String x:Key="Auto_Mode">
+        اۆتوماتتى
+    </sys:String>
+    <sys:String x:Key="Manual_Mode">
+        قولمەن
+    </sys:String>
+    <sys:String x:Key="Activate_Button">
+        بەلسەندىرۋ
+    </sys:String>
+    <sys:String x:Key="Convert_versions">
+        نۇسقانى تۇرلەندىرۋ (كىلتتى ورناتۋ، بەلسەندىرمەۋ)
+    </sys:String>
+    <sys:String x:Key="Upgrade_full_version">
+        Windows-تىڭ تولىق نۇسقاسىنا جاڭارتۋ
+    </sys:String>
+    <sys:String x:Key="Rebootless_update_management">
+        قايتا ٴجۇكتەۋسىز جاماۋ قۇقىعىن باسقارۋ
+    </sys:String>
+    <sys:String x:Key="test">
+        سىناق ٴماتىنى
+    </sys:String>
+    <sys:String x:Key="Loading">
+        ٴجۇكتەلۋدە
+    </sys:String>
+    <sys:String x:Key="Activating">
+        بەلسەندىرىلۋدە
+    </sys:String>
+    <sys:String x:Key="Complete">
+        اياقتالدى
+    </sys:String>
+    <sys:String x:Key="notifyIconTitle">
+        ‎CloudMoe Windows 10+‎ بەلسەندىرۋ قۇرالى V2
+    </sys:String>
+    <sys:String x:Key="Running">
+        جۇمىستا.
+    </sys:String>
+    <sys:String x:Key="Experimental">
+        ەكسپەريمەنتتىك
+    </sys:String>
+    <sys:String x:Key="Attention">
+        نازار اۋدارىڭىز
+    </sys:String>
+    <sys:String x:Key="System_Edition">
+        ٴجۇيە نۇسقاسى
+    </sys:String>
+    <sys:String x:Key="May_be_not_be_supported">
+        قولداۋ تىزىمىنەن مەشغۇلات ٴجۇيەڭىزدىڭ نۇسقاسىن انىقتاي المادىق، قولداۋ كورسەتىلمەۋى مۇمكىن.
+    </sys:String>
+    <sys:String x:Key="Only_find_experimental">
+        وسى ٴجۇيە نۇسقاسىنا ارنالعان ەكسپەريمەنتتىك وپتسيا عانا تابىلدى، بەلسەندىرۋ ىقتيمالدىعى وتە تومەن.
+    </sys:String>
+    <sys:String x:Key="notify_May_be_not_be_supported_try">
+        ٴجۇيە نۇسقاڭىز قولداۋ كورسەتپەۋى مۇمكىن، باعدارلاما جابىلادى. --expact نەمەسە -e پارامەترىمەن ىسكە قوسىپ كورىڭىز.
+    </sys:String>
+    <sys:String x:Key="notify_May_be_not_be_supported_exit">
+        ٴجۇيە نۇسقاڭىز قولداۋ كورسەتپەۋى مۇمكىن، باعدارلاما جابىلادى.
+    </sys:String>
+    <sys:String x:Key="notify_Disconnect_to_server_exit">
+        سەرۆەرگە قوسىلۋ مۇمكىن بولمادى، جەلىنى تەكسەرىپ كەيىنىرەك قايتالاڭىز، باعدارلاما جابىلادى.
+    </sys:String>
+    <sys:String x:Key="Disconnect_to_server_exit">
+        سەرۆەرگە قوسىلۋ مۇمكىن بولمادى، جەلىنى تەكسەرىپ كەيىنىرەك قايتالاڭىز، باعدارلاما جابىلادى.
+    </sys:String>
+    <sys:String x:Key="RunInstall_Converting">
+        تۇرلەندىرىلۋدە
+    </sys:String>
+    <sys:String x:Key="RunAct_Activating">
+        بەلسەندىرىلۋدە
+    </sys:String>
+    <sys:String x:Key="RunInstall_Getting_Key">
+        جەلى ارقىلى كىلت الىنۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_Key">
+        جەلى ارقىلى كىلت الىنۋدا
+    </sys:String>
+    <sys:String x:Key="RunInstall_Uninstalling_old_Key">
+        ەسكى كىلت جويىلۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Uninstalling_old_Key">
+        ەسكى كىلت جويىلۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Uninstalling_old_Key_Exp">
+        ەسكى كىلت جويىلۋدا (ەكسپەريمەنتتىك)
+    </sys:String>
+    <sys:String x:Key="RunInstall_Installing_Key">
+        كىلت ورناتىلۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Installing_Key">
+        كىلت ورناتىلۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_edition_code_Exp">
+        نۇسقا كودى الىنۋدا (ەكسپەريمەنتتىك)
+    </sys:String>
+    <sys:String x:Key="RunAct_Prepare_for_the_next_step_Exp">
+        كەلەسى قادامعا دايىندىق (ەكسپەريمەنتتىك)
+    </sys:String>
+    <sys:String x:Key="RunAct_Writing_old_OS">
+        ەسكى ٴجۇيە بەلگىسى جازىلۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_free_upgrade_permissions">
+        تەگىن جاڭارتۋ رۇقساتى الىنۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Cleaning_changes">
+        وزگەرىستەر تازالانۋدا
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_digital_license">
+        سيفرلىق ليتسەنزيا الىنۋدا
+    </sys:String>
+    <sys:String x:Key="RunUpgradeFullVersion_Upgrading">
+        جاڭارتىلۋدا
+    </sys:String>
+    <sys:String x:Key="CompleteTitle">
+        اياقتالدى
+    </sys:String>
+    <sys:String x:Key="ErrorTitle">
+        قاتە
+    </sys:String>
+    <sys:String x:Key="ErrorCode">
+        كود:
+    </sys:String>
+    <sys:String x:Key="SysMsg">
+        ٴجۇيە قايتاردى:
+    </sys:String>
+    <sys:String x:Key="ThemeSwitchToolTip">
+        تاقىرىپتى اۋىستىرۋ (اعىمداعى: {0})
+    </sys:String>
+    <sys:String x:Key="ThemeMode_System">
+        ٴجۇيەگە ٴسايكەس
+    </sys:String>
+    <sys:String x:Key="ThemeMode_Dark">
+        قاراڭعى
+    </sys:String>
+    <sys:String x:Key="ThemeMode_Light">
+        جارىق
+    </sys:String>
+    <sys:String x:Key="LanguageName">
+        قازاقشا
+    </sys:String>
+    <sys:String x:Key="LangSwitchToolTip">
+        ٴتىل
+    </sys:String>
+    <sys:String x:Key="DonateToolTip">
+        قايرىمدىلىق
+    </sys:String>
+    <sys:String x:Key="LanguageSelectTitle">
+        كورشىنە ٴتىلىن تاڭداڭىز
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        كەيىنرەك باس بەتتەن كەز كەلگەن ۋاقىتتا اۋىستىرۋعا بولادى
+    </sys:String>
+    <sys:String x:Key="Continue">
+        جالعاستىرۋ
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        سكاننەرلەپ كىرۋ
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        Losfer شوتىڭىزبەن QR كودتى سكاننەرلەپ كىرىڭىز
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        Losfer قولدانباسىمەن QR كودتى سكاننەرلەڭىز
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        سكاننەرلەندى، تەلەفونىڭىزدا كىرۋدى راسىندايىڭىز
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        كىرۋ قابىلدانبادى، QR كودتى جاڭارتىپ قايتالاڭىز
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        QR كودتىڭ مەرزىمى بىتتى، جاڭارتىپ قايتالاڭىز
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        جەلى قاتەسى، جەلىنى تەكسەرىپ قايتالاڭىز
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        كىرۋ ٴساتتى
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        QR كودتى جاڭارتۋ
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        QR كود الىنۋدا…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        QR كود مەرزىمى {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        شوتتان شىعۋ
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        اعىمداعى شوتتان شىعۋدى راسىندايىسىز با؟
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        جاڭارتۋ جۇكتەلۋدە… {0}%
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        جاڭارتۋدى جۇكتەۋ ٴساتسىز اياقتالدى، كەيىنرەك قايتالاڭىز.
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        جاڭارتۋ ورناتىلۋدا…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        اعىمداعى باعدارلامانى اۋىستىرۋ مۇمكىن بولمادى، تومەندەگى ادىرەستەن قولمەن جۇكتەپ الىڭىز:
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        كومەك
+    </sys:String>
+
+    <!--
+        Attention:
+        DO NOT USE ANY Indentation in Preserve Mode, Please!
+    -->
+    <sys:String x:Key="UpgradeFullVersionWindowsText" xml:space="preserve">
+ٴسىز ٴقازىر Windows-تىڭ يادرولىق (Core) نۇسقاسىن قولدانىپ وتىرسىز، بۇ فۋنكتسيا ارقىلى Windows-تىڭ تولىق نۇسقاسىنا جاڭارتَالاسىز.&amp;#10;（ەگەر وپەراتسيا جاۋاپ بەرمەسە، اعىمداعى نۇسقا جاڭارتۋدى قولداماۋى نەمەسە جاڭارتىلۋ ۇستىندە بولۋى مۇمكىن）&amp;#10;&amp;#10;ەسكەرتۋ:&amp;#10;بۇ وپەراتسيا قايتارىلمايدى، جاڭارتۋ اياقتالعاننان كەيىن يادرولىق نۇسقاسىنا قايتا ورالۋىڭىز مۇمكىن ەمەس!&amp;#10;&amp;#10;جاڭارتۋدى جالعاستىراسىز با؟
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateText" xml:space="preserve">
+Windows قايتا ٴجۇكتەۋسىز جاماۋ جاڭارتۋى — Windows جازىلىم ليتسەنزياسى بار قولدانۋشىلارعا ارنالعان ارنايى قۇقىق.&amp;#10;&amp;#10;اديەتتە Windows ايلىق جاڭارتۋى ٴجۇيەنى قايتا ٴجۇكتەۋدى تالاپ ەتەدى.&amp;#10;قايتا ٴجۇكتەۋسىز جاماۋ قوسىلعاننان كەيىن، Windows ٴجۇيەنى قايتا ٴجۇكتەۋسىز جاڭارتا الادى.&amp;#10;&amp;#10;كىلەسى جاعدايلار بۇنىڭ سىرتىندا:&amp;#10;نەگىزگى جاڭارتۋ (اديەتتە ٴار 3 ايدا بىر رەت جىبەرىلەدى)&amp;#10;اعىمداعى Windows ەڭ سوڭعى نەگىزگى نۇسقادا ەمەس&amp;#10;VBS (ۆيرتۋالدانۋعا نەگىزدەلگەن قاۋىپسىزدىك) ٴوشىرۋلى&amp;#10;Windows Insider سىناق نۇسقاسى قولدانىلۋدا&amp;#10;CHPE فۋنكتسياسى ٴوشىرلمەگەن ARM64 قۇرىلعىسى
+    </sys:String>
+    <sys:String x:Key="HelpText" xml:space="preserve">
+بۇ باعدارلاما ەندى كونسول پارامەترلەرىمەن ىسكە قوسۋدى قولدايدى!&amp;#10;&amp;#10;-a&amp;#9;--auto&amp;#9;&amp;#9;اۆتوماتتى بەلسەندىرۋ.&amp;#10;-h&amp;#9;--hide&amp;#9;&amp;#9;جاسىرىن رەجيمدە ىسكە قوسۋ (تەك -auto-مەن).&amp;#10;-e&amp;#9;--expact&amp;#9;&amp;#9;ەكسپەريمەنتتىك بەلسەندىرۋ.&amp;#10;-l&amp;#9;--log&amp;#9;&amp;#9;لوگتى فايلعا جازۋ.&amp;#10;-?&amp;#9;--help&amp;#9;&amp;#9;وسى كومەك تەرەزەسىن كورسەتۋ.
+    </sys:String>
+    <sys:String x:Key="DonateTextConverted" xml:space="preserve">
+قۇتتى بولسىن! &amp;#10;&amp;#10;Windows ٴساتتى تۇرلەندىرىلدى.
+    </sys:String>
+    <sys:String x:Key="DonateTextActivated" xml:space="preserve">
+قۇتتى بولسىن! &amp;#10;&amp;#10;Windows ٴساتتى بەلسەندىرىلدى.
+    </sys:String>
+    <sys:String x:Key="UpdateText" xml:space="preserve">
+‎CloudMoe Windows 10+‎ سيفرلىق بەلسەندىرۋ قۇرالىنىڭ جاڭا نۇسقاسى شىقتى.&amp;#10;قادىلىمىن ىستەۋى ٴۇشىن ەڭ سوڭعى نۇسقاسىنا جاڭارتىڭىز.
+    </sys:String>
+    <sys:String x:Key="UpdateMustText" xml:space="preserve">
+‎CloudMoe Windows 10+‎ سيفرلىق بەلسەندىرۋ قۇرالىنىڭ جاڭا نۇسقاسى شىقتى.&amp;#10;نۇسقاڭىز وتە ەسكى بولعاندىقتان، قادىلىمىن ىستەۋى ٴۇشىن مىندەتتى تۇردە ەڭ سوڭعى نۇسقاسىنا جاڭارتىلۋىڭىز كەرەك.
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-0" xml:space="preserve">
+Windows-تى بەلسەندىرۋ ٴۇشىن جەلىدەن كىلت الۋ قاجەت :)
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-1" xml:space="preserve">
+ەسكى كىلتتى جويۋ مۇمكىن بولمادى :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-1.1" xml:space="preserve">
+كىلتتى ورناتۋ مۇمكىن بولمادى، نۇسقانى قاتە تاڭداعان نەمەسە ەنگىزگەن بولۋىڭىز مۇمكىن :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-1.2" xml:space="preserve">
+نۇسقا كودىن الۋ مۇمكىن بولمادى :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-2" xml:space="preserve">
+كىلتتى ورناتۋ مۇمكىن بولمادى، نۇسقانى قاتە تاڭداعان نەمەسە ەنگىزگەن بولۋىڭىز مۇمكىن :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-3" xml:space="preserve">
+ۋاقىت بىتتى، نۇسقانى قاتە تاڭداعان نەمەسە ەنگىزگەن بولۋىڭىز مۇمكىن :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-4" xml:space="preserve">
+بەلسەندىرۋ ٴساتسىز اياقتالدى. :( &amp;#10;سەبەبى: &amp;#10;1. بۇ نۇسقاداعى Windows سيفرلىق ليتسەنزيا بەلسەندىرۋدى قولدامايدى. &amp;#10;2. Microsoft Windows بەلسەندىرۋ سەرۆەرىنە قوسىلۋ مۇمكىن بولمادى. &amp;#10;3. باسقا بەلگىسىز ماسەلەلەر. &amp;#10;&amp;#10;بىر مينوت كۇتە تۇرىپ نەمەسە كەيىنىرەك قايتالاپ كورىڭىز. &amp;#10;
+    </sys:String>
+    <sys:String x:Key="Only_find_ltok" xml:space="preserve">
+تەك وسى ٴجۇيە نۇسقاسىنا ارنالعان ۇزاق مەرزىمدى وفلاین KMS تالعاماسى تابىلدى.&amp;#10;بۇ ٴجۇيەنى قايتا ورناتقاننان كەيىن اۆتوماتتى بەلسەندىرىلمەيتىنىن ٴبىلدىرەدى.&amp;#10;الاياڭداۋ كورىنىڭىز، بۇ ادەتتەگى KMS ادىسىنان وزگەشە (وفلاین ورتادا 180 كۇن بەلسەندى كۇيدە تۇرادى).&amp;#10;ۇزاق مەرزىمدى وفلاین KMS (الدىڭعى جۇرناعى Offline-KMS) جەلىسىز بولسا دا 2038-جىلعا دەيىن بەلسەندى كۇيدە تۇرادى!
+    </sys:String>
+    <sys:String x:Key="DonateTextWillActivated" xml:space="preserve">
+قۇتتى بولسىن! &amp;#10;&amp;#10;Windows بەلسەندىرۋگە دايىن بولدى.&amp;#10;بىراق Windows Microsoft بەلسەندىرۋ سەرۆەرىنە قوسىلا المادى.&amp;#10;كەلەسى رەت سەرۆەرگە قوسىلعاندا ٴجۇيە اۆتوماتتى بەلسەندىرىلەدى.
+    </sys:String>
+</ResourceDictionary>

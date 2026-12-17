@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMWTAT Digital Edition · win_kozgitix 界面预览</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --surface:#FFFFFF; --subtle:#F4F5F7; --track:#F1F3F5; --elevated:#FFFFFF;
+    --border:#E6E8EC; --border-strong:#D3D7DE; --text:#0B0C0E; --text-2:#6B7280;
+    --accent:#2563EB; --accent-hover:#1D4ED8; --accent-soft:#EEF4FF; --accent-soft-border:#BFD3FF; --on-accent:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#EEF0F3;color:#0B0C0E;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft Uighur",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+  .page{max-width:1400px;margin:0 auto;padding:44px 40px 64px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:10px}
+  .page-head h1{font-size:24px;font-weight:650;letter-spacing:-.01em}
+  .page-head p{font-size:13px;color:#6B7280;margin-top:8px;line-height:1.7;max-width:840px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{font-size:11px;color:#374151;background:#fff;border:1px solid #D9DDE3;border-radius:999px;padding:5px 11px;white-space:nowrap}
+  .meta{margin:18px 0 26px;padding:14px 16px;border:1px solid #D9DDE3;border-radius:12px;background:#fff;font-size:12px;color:#4B5563;line-height:1.7}
+  .meta b{color:#0B0C0E;font-weight:600}
+  .gallery{display:grid;grid-template-columns:repeat(2,620px);gap:34px 44px;justify-content:center}
+  .item{min-width:0}
+  .cap{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .cap .num{font-size:11px;font-weight:650;color:#2563EB;letter-spacing:.04em}
+  .cap .t{font-size:13.5px;font-weight:600;color:#111318}
+  .cap .d{font-size:11.5px;color:#6B7280}
+
+  /* ---------------- 窗口外壳 ---------------- */
+  .win{width:620px;background:var(--bg);border:1px solid var(--border);color:var(--text);position:relative;overflow:hidden}
+  .win.dark{
+    --bg:#0B0D10; --surface:#111419; --subtle:#1A1E26; --track:#15181E; --elevated:#242A35;
+    --border:#222731; --border-strong:#313846; --text:#F5F6F8; --text-2:#8C95A6;
+    --accent:#3B82F6; --accent-hover:#60A5FA; --accent-soft:#16233C; --accent-soft-border:#1E3A8A;
+  }
+  .win.rtl{direction:rtl}
+  .winbar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 18px}
+  .win.rtl .winbar{padding:0 18px 0 8px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand img{width:20px;height:20px;object-fit:contain}
+  .brand .ttl{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+  .ver{font-size:10px;color:var(--text-2);background:var(--subtle);border-radius:6px;padding:2px 6px;line-height:1.5}
+  .caps{display:flex;align-items:center;gap:2px}
+  .capbtn{width:42px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
+  .capbtn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.3}
+
+  /* ---------------- 通用元素 ---------------- */
+  .logo52{width:52px;height:52px;border-radius:15px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto}
+  .logo52 svg{width:24px;height:24px;fill:#fff}
+  .h1{font-size:23px;font-weight:650;text-align:center;margin-top:20px;letter-spacing:-.01em}
+  .h2{font-size:22px;font-weight:650;text-align:center;margin-top:18px;letter-spacing:-.01em}
+  .sub{font-size:12.5px;color:var(--text-2);text-align:center;margin-top:8px;line-height:1.6}
+  .btn-primary{height:46px;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .btn-primary.tall{height:50px}
+  .btn-subtle{height:38px;border-radius:10px;background:var(--subtle);color:var(--text);font-size:13px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;gap:8px}
+  .btn-outline{height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;gap:8px}
+  .btn-primary.small{height:40px;width:86px;font-size:13.5px;border-radius:12px}
+  .btn-subtle.small{height:40px;width:76px;font-size:13px}
+
+  /* ---------------- ① 语言选择 ---------------- */
+  .onboard{height:510px;display:flex;align-items:center;justify-content:center}
+  .onboard .inner{width:452px;margin-bottom:10px}
+  .langgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+  .langcard{height:62px;border-radius:14px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;position:relative;font-size:19px;font-weight:650}
+  .langcard.sel{border:2px solid var(--accent);background:var(--accent-soft)}
+  .langcard .mark{position:absolute;top:9px;inset-inline-end:9px;width:20px;height:20px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+  .langcard .mark svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:1.8}
+  .langcard.rtlname{direction:rtl}
+  .onboard .go{width:200px;margin:26px auto 0}
+
+  /* ---------------- ② 扫码登录 ---------------- */
+  .login{height:542px;display:flex;align-items:center;justify-content:center}
+  .login .inner{width:380px;margin-bottom:12px}
+  .qrcard{width:232px;height:232px;border-radius:20px;border:1px solid var(--border);background:var(--surface);margin:22px auto 0;display:flex;align-items:center;justify-content:center}
+  .qrcard svg{width:200px;height:200px;display:block}
+  .statusline{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--border-strong)}
+  .dot.blue{background:var(--accent)}
+  .validity{font-size:11.5px;color:var(--text-2);text-align:center;margin-top:6px}
+  .refresh{display:flex;justify-content:center;margin-top:12px}
+  .refresh .btn-outline svg{width:11px;height:11px;stroke:var(--text-2);fill:none;stroke-width:1.4}
+
+  /* ---------------- ③④ 主界面 ---------------- */
+  .main{padding:0 24px 14px;height:502px;display:flex;flex-direction:column}
+  .toolbar{height:34px;display:flex;align-items:center;justify-content:space-between}
+  .syschip{display:inline-flex;align-items:center;gap:7px;background:var(--subtle);border-radius:8px;padding:5px 10px;font-size:11.5px;color:var(--text-2)}
+  .syschip i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+  .tools{display:flex;align-items:center;gap:4px}
+  .pill{height:32px;border-radius:16px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:7px;padding:0 11px 0 11px;font-size:12.5px}
+  .pill svg{width:12px;height:12px;stroke:var(--text-2);fill:none;stroke-width:1.3}
+  .pill .chev{width:8px;height:8px}
+  .iconbtn{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+  .iconbtn svg{width:13px;height:13px;stroke:var(--text-2);fill:none;stroke-width:1.3}
+  .card{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:15px 18px 16px;margin-top:10px}
+  .lbl{font-size:12px;color:var(--text-2);padding-inline-start:2px}
+  .combo{height:44px;border:1px solid var(--border);border-radius:10px;margin-top:7px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;background:var(--surface)}
+  .combo svg{width:11px;height:11px;stroke:var(--text-2);fill:none;stroke-width:1.5}
+  .seg{height:40px;border-radius:10px;background:var(--track);padding:3px;display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+  .seg span{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-2);font-weight:500;border-radius:8px}
+  .seg span.on{background:var(--elevated);border:1px solid var(--border);color:var(--text);font-weight:600}
+  .win:not(.dark) .seg span.on{background:#fff}
+  .activate{margin-top:14px}
+  .rows{margin-top:10px}
+  .row{height:52px;border:1px solid var(--border);border-radius:12px;background:var(--surface);display:flex;align-items:center;padding:0 13px;gap:12px;margin-top:8px}
+  .row:first-child{margin-top:4px}
+  .row .tile{width:32px;height:32px;border-radius:9px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:none}
+  .row .tile svg{width:13px;height:13px;stroke:var(--accent);fill:none;stroke-width:1.4}
+  .row .txt{font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .chev{width:10px;height:10px;stroke:var(--text-2);fill:none;stroke-width:1.5;flex:none}
+  .spacer{flex:1}
+  .footer{height:30px;margin-top:8px;display:flex;align-items:center;justify-content:space-between}
+  .account{display:flex;align-items:center;gap:9px}
+  .avatar{width:26px;height:26px;border-radius:13px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:var(--accent)}
+  .aname{font-size:12.5px}
+  .tbtn{font-size:12px;color:var(--text-2);padding:4px 10px;border-radius:8px}
+
+  /* ---------------- ⑤⑥ 对话框 ---------------- */
+  .dialogstage{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+  .win.dark .dialogstage{background:rgba(0,0,0,.65)}
+  .dialog{width:420px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 26px 20px;direction:ltr}
+  .dialog h3{font-size:17px;font-weight:650;color:var(--text)}
+  .dialog .body{font-size:13px;line-height:21px;color:var(--text-2);margin-top:10px;white-space:pre-line}
+  .dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+  .progress .bar{height:4px;border-radius:2px;background:var(--border);margin-top:16px;position:relative;overflow:hidden}
+  .progress .bar i{position:absolute;left:0;top:0;bottom:0;width:64%;background:var(--accent);border-radius:2px}
+  .win.dark .progress .bar i,.win.rtl .progress .bar i{left:auto;right:0}
+  .progress .ptext{font-size:12.5px;color:var(--text-2);text-align:center;margin-top:12px}
+  .dialog .pbody{font-size:13px;line-height:21px;color:var(--text-2);margin-top:10px}
+
+  .note{font-size:11.5px;color:#6B7280;margin-top:12px;line-height:1.7}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .sw{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#374151;background:#fff;border:1px solid #D9DDE3;border-radius:999px;padding:4px 10px 4px 6px}
+  .sw i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.08);display:block}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>CMWTAT Digital Edition · win_kozgitix 界面预览</h1>
+      <p>按 WPF 源码（MainWindow.xaml / UiStyles.xaml）1:1 还原的静态预览：黑白蓝配色、纯扁平无阴影、首次启动语言选择（默认维吾尔语 RTL）、Losfer 扫码登录、首页语言切换、GitHub Releases 内置更新。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">620 px 固定宽窗口</span>
+      <span class="chip">无边框 WindowChrome</span>
+      <span class="chip">零阴影</span>
+      <span class="chip">RTL 镜像</span>
+    </div>
+  </div>
+
+  <div class="meta">
+    <b>配色（浅色）</b>　白 #FFFFFF / 近黑 #0B0C0E / 蓝 #2563EB / 辅助灰 #6B7280 / 描边 #E6E8EC　　
+    <b>配色（深色）</b>　底 #0B0D10 / 面 #111419 / 蓝 #3B82F6 / 描边 #222731
+    <div class="swatches">
+      <span class="sw"><i style="background:#FFFFFF"></i>#FFFFFF</span>
+      <span class="sw"><i style="background:#0B0C0E"></i>#0B0C0E</span>
+      <span class="sw"><i style="background:#2563EB"></i>#2563EB</span>
+      <span class="sw"><i style="background:#EEF4FF"></i>#EEF4FF</span>
+      <span class="sw"><i style="background:#E6E8EC"></i>#E6E8EC</span>
+      <span class="sw"><i style="background:#6B7280"></i>#6B7280</span>
+      <span class="sw"><i style="background:#0B0D10"></i>#0B0D10</span>
+      <span class="sw"><i style="background:#111419"></i>#111419</span>
+      <span class="sw"><i style="background:#3B82F6"></i>#3B82F6</span>
+    </div>
+  </div>
+
+  <div class="gallery">
+
+    <!-- ① 语言选择 -->
+    <div class="item">
+      <div class="cap"><span class="num">01</span><span class="t">首次启动 · 语言选择</span><span class="d">默认选中 ئۇيغۇرچە（RTL），点卡片即时预览</span></div>
+      <div class="win rtl">
+        <div class="winbar">
+          <div class="brand"><img src="../CMWTAT_DIGITAL/CMWTAT.png" alt=""><span class="ttl">‎CloudMoe Windows 10+‎ رەقەملىك ئاكتىپلاش قورالى</span><span class="ver">V4.0.0.0</span></div>
+          <div class="caps"><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M1 10h10"/></svg></span><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></div>
+        </div>
+        <div class="onboard"><div class="inner">
+          <div class="logo52"><svg viewBox="0 0 24 24"><path d="M13.2,1.5 L4.4,13.4 H10.4 L9.2,22.5 L19.6,10.2 H13 Z"/></svg></div>
+          <div class="h1">كۆرۈنمە يۈزى تىلىنى تاللاڭ</div>
+          <div class="sub">كېيىنچە باش بەتتىن خالىغان ۋاقىتتا ئالماشتۇرالايسىز</div>
+          <div class="langgrid">
+            <div class="langcard sel rtlname">ئۇيغۇرچە<span class="mark"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2"/></svg></span></div>
+            <div class="langcard rtlname">قازاقشا</div>
+            <div class="langcard">中文</div>
+            <div class="langcard">English</div>
+          </div>
+          <div class="btn-primary go">داۋاملاشتۇرۇش</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ② 扫码登录 -->
+    <div class="item">
+      <div class="cap"><span class="num">02</span><span class="t">Losfer 扫码登录</span><span class="d">登录成功后才能使用；有效期内记住登录态</span></div>
+      <div class="win">
+        <div class="winbar">
+          <div class="brand"><img src="../CMWTAT_DIGITAL/CMWTAT.png" alt=""><span class="ttl">云萌 Windows 10+ 数字权利激活工具</span><span class="ver">V4.0.0.0</span></div>
+          <div class="caps"><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M1 10h10"/></svg></span><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></div>
+        </div>
+        <div class="login"><div class="inner">
+          <div class="logo52"><svg viewBox="0 0 24 24"><path d="M13.2,1.5 L4.4,13.4 H10.4 L9.2,22.5 L19.6,10.2 H13 Z"/></svg></div>
+          <div class="h2">扫码登录</div>
+          <div class="sub">使用 Losfer 账号扫描二维码，登录后即可使用</div>
+          <div class="qrcard"><svg viewBox="-1 -1 27 27" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/><g fill="#0B0C0E"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="13" y="0" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="21" y="0" width="1" height="1"/><rect x="22" y="0" width="1" height="1"/><rect x="23" y="0" width="1" height="1"/><rect x="24" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="13" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="18" y="1" width="1" height="1"/><rect x="24" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="21" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="18" y="7" width="1" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="21" y="8" width="1" height="1"/><rect x="22" y="8" width="1" height="1"/><rect x="23" y="8" width="1" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="12" y="9" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="17" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="21" y="9" width="1" height="1"/><rect x="22" y="9" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="19" y="10" width="1" height="1"/><rect x="24" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="18" y="11" width="1" height="1"/><rect x="21" y="11" width="1" height="1"/><rect x="24" y="11" width="1" height="1"/><rect x="0" y="12" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="22" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="19" y="13" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="14" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="16" y="14" width="1" height="1"/><rect x="17" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/><rect x="21" y="14" width="1" height="1"/><rect x="24" y="14" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="22" y="15" width="1" height="1"/><rect x="23" y="15" width="1" height="1"/><rect x="24" y="15" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="5" y="16" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="8" y="16" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="12" y="16" width="1" height="1"/><rect x="14" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="19" y="16" width="1" height="1"/><rect x="21" y="16" width="1" height="1"/><rect x="23" y="16" width="1" height="1"/><rect x="0" y="17" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="8" y="17" width="1" height="1"/><rect x="9" y="17" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="22" y="17" width="1" height="1"/><rect x="0" y="18" width="1" height="1"/><rect x="1" y="18" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="5" y="18" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="7" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="9" y="18" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="12" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="21" y="18" width="1" height="1"/><rect x="23" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="12" y="19" width="1" height="1"/><rect x="13" y="19" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="21" y="19" width="1" height="1"/><rect x="24" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="24" y="20" width="1" height="1"/><rect x="0" y="21" width="1" height="1"/><rect x="2" y="21" width="1" height="1"/><rect x="3" y="21" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="1" height="1"/><rect x="8" y="21" width="1" height="1"/><rect x="12" y="21" width="1" height="1"/><rect x="14" y="21" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="18" y="21" width="1" height="1"/><rect x="20" y="21" width="1" height="1"/><rect x="21" y="21" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="0" y="22" width="1" height="1"/><rect x="3" y="22" width="1" height="1"/><rect x="6" y="22" width="1" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="16" y="22" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="22" y="22" width="1" height="1"/><rect x="23" y="22" width="1" height="1"/><rect x="0" y="23" width="1" height="1"/><rect x="6" y="23" width="1" height="1"/><rect x="9" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="14" y="23" width="1" height="1"/><rect x="17" y="23" width="1" height="1"/><rect x="19" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="0" y="24" width="1" height="1"/><rect x="1" y="24" width="1" height="1"/><rect x="2" y="24" width="1" height="1"/><rect x="3" y="24" width="1" height="1"/><rect x="4" y="24" width="1" height="1"/><rect x="5" y="24" width="1" height="1"/><rect x="6" y="24" width="1" height="1"/><rect x="7" y="24" width="1" height="1"/><rect x="8" y="24" width="1" height="1"/><rect x="9" y="24" width="1" height="1"/><rect x="10" y="24" width="1" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="14" y="24" width="1" height="1"/><rect x="17" y="24" width="1" height="1"/><rect x="18" y="24" width="1" height="1"/><rect x="20" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/><rect x="24" y="24" width="1" height="1"/></g></svg></div>
+          <div class="statusline"><span class="dot blue"></span><span>请使用 Losfer 扫描二维码</span></div>
+          <div class="validity">二维码有效期 01:12</div>
+          <div class="refresh"><span class="btn-outline"><svg viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.8M10 1.5V4H7.5"/></svg>刷新二维码</span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ③ 主界面 · 浅色 -->
+    <div class="item">
+      <div class="cap"><span class="num">03</span><span class="t">主界面 · 浅色</span><span class="d">工具条右侧：语言切换胶囊 / 主题 / 捐赠</span></div>
+      <div class="win">
+        <div class="winbar">
+          <div class="brand"><img src="../CMWTAT_DIGITAL/CMWTAT.png" alt=""><span class="ttl">云萌 Windows 10+ 数字权利激活工具</span><span class="ver">V4.0.0.0</span></div>
+          <div class="caps"><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M1 10h10"/></svg></span><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></div>
+        </div>
+        <div class="main">
+          <div class="toolbar">
+            <span class="syschip"><i></i>Professional · 26100</span>
+            <div class="tools">
+              <span class="pill"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/></svg>简体中文<svg class="chev" viewBox="0 0 10 10"><path d="M1.5 3.5L5 7l3.5-3.5"/></svg></span>
+              <span class="iconbtn"><svg viewBox="0 0 16 16"><path d="M12.5 9.5A5 5 0 0 1 6.5 3.5a5.5 5.5 0 1 0 6 6z"/></svg></span>
+              <span class="iconbtn"><svg viewBox="0 0 16 16"><path d="M8 13.5S2.5 10.3 2.5 6.3A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.6c0 4-5.5 7.2-5.5 7.2z"/></svg></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">选择目标 SKU (默认值为当前 SKU)</div>
+            <div class="combo"><span>Professional</span><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></div>
+            <div class="seg"><span class="on">自动模式</span><span>手动模式</span></div>
+          </div>
+          <div class="btn-primary tall activate">激活</div>
+          <div class="rows">
+            <div class="row"><span class="tile"><svg viewBox="0 0 16 16"><path d="M2 5h9M8.5 2.5L11 5 8.5 7.5M14 11H5M7.5 8.5L5 11l2.5 2.5"/></svg></span><span class="txt">版本无缝转换 (安装产品密钥而不激活)</span><svg class="chev" viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg></div>
+            <div class="row"><span class="tile"><svg viewBox="0 0 16 16"><path d="M8 10V2M5 5l3-3 3 3M2.5 10.5v2.2h11v-2.2"/></svg></span><span class="txt">升级到完整版 Windows</span><svg class="chev" viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg></div>
+            <div class="row"><span class="tile"><svg viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3M8 5v3.2l2.2 1.3"/></svg></span><span class="txt">热补丁权益管理</span><svg class="chev" viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg></div>
+          </div>
+          <div class="spacer"></div>
+          <div class="footer">
+            <div class="account"><span class="avatar">M</span><span class="aname">Mr.losfer</span><span class="tbtn">退出登录</span></div>
+            <span class="tbtn">GitHub</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ 主界面 · 深色 -->
+    <div class="item">
+      <div class="cap"><span class="num">04</span><span class="t">主界面 · 深色</span><span class="d">标题栏主题按钮：跟随系统 → 深色 → 浅色 三态循环</span></div>
+      <div class="win dark">
+        <div class="winbar">
+          <div class="brand"><img src="../CMWTAT_DIGITAL/CMWTAT.png" alt=""><span class="ttl">云萌 Windows 10+ 数字权利激活工具</span><span class="ver">V4.0.0.0</span></div>
+          <div class="caps"><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M1 10h10"/></svg></span><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></div>
+        </div>
+        <div class="main">
+          <div class="toolbar">
+            <span class="syschip"><i></i>Professional · 26100</span>
+            <div class="tools">
+              <span class="pill"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/></svg>简体中文<svg class="chev" viewBox="0 0 10 10"><path d="M1.5 3.5L5 7l3.5-3.5"/></svg></span>
+              <span class="iconbtn"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg></span>
+              <span class="iconbtn"><svg viewBox="0 0 16 16"><path d="M8 13.5S2.5 10.3 2.5 6.3A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.6c0 4-5.5 7.2-5.5 7.2z"/></svg></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">选择目标 SKU (默认值为当前 SKU)</div>
+            <div class="combo"><span>Professional</span><svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></div>
+            <div class="seg"><span class="on">自动模式</span><span>手动模式</span></div>
+          </div>
+          <div class="btn-primary tall activate">激活</div>
+          <div class="rows">
+            <div class="row"><span class="tile"><svg viewBox="0 0 16 16"><path d="M2 5h9M8.5 2.5L11 5 8.5 7.5M14 11H5M7.5 8.5L5 11l2.5 2.5"/></svg></span><span class="txt">版本无缝转换 (安装产品密钥而不激活)</span><svg class="chev" viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg></div>
+            <div class="row"><span class="tile"><svg viewBox="0 0 16 16"><path d="M8 10V2M5 5l3-3 3 3M2.5 10.5v2.2h11v-2.2"/></svg></span><span class="txt">升级到完整版 Windows</span><svg class="chev" viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg></div>
+            <div class="row"><span class="tile"><svg viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3M8 5v3.2l2.2 1.3"/></svg></span><span class="txt">热补丁权益管理</span><svg class="chev" viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5"/></svg></div>
+          </div>
+          <div class="spacer"></div>
+          <div class="footer">
+            <div class="account"><span class="avatar">M</span><span class="aname">Mr.losfer</span><span class="tbtn">退出登录</span></div>
+            <span class="tbtn">GitHub</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ 更新提示对话框 -->
+    <div class="item">
+      <div class="cap"><span class="num">05</span><span class="t">对话框 · 新版本可用（GitHub Releases）</span><span class="d">纯白卡片 + 1px 描边，无阴影</span></div>
+      <div class="win">
+        <div class="winbar">
+          <div class="brand"><img src="../CMWTAT_DIGITAL/CMWTAT.png" alt=""><span class="ttl">云萌 Windows 10+ 数字权利激活工具</span><span class="ver">V4.0.0.0</span></div>
+          <div class="caps"><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M1 10h10"/></svg></span><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></div>
+        </div>
+        <div class="main">
+          <div class="toolbar"><span class="syschip"><i></i>Professional · 26100</span><div class="tools"><span class="pill">简体中文</span></div></div>
+          <div class="card"><div class="lbl">选择目标 SKU (默认值为当前 SKU)</div><div class="combo"><span>Professional</span></div><div class="seg"><span class="on">自动模式</span><span>手动模式</span></div></div>
+          <div class="btn-primary tall activate">激活</div>
+          <div class="rows"><div class="row"><span class="txt">版本无缝转换 (安装产品密钥而不激活)</span></div></div>
+          <div class="spacer"></div>
+        </div>
+        <div class="dialogstage">
+          <div class="dialog">
+            <h3>新版本可用！</h3>
+            <div class="body">我们发现了新版本的 云萌 Windows 10+ 数字权利激活工具。
+请更新到最新版本来确保它可以正常工作。
+
+当前版本: 4.0.0.0
+最新版本: 4.1.0.0</div>
+            <div class="actions"><span class="btn-subtle small">忽略</span><span class="btn-primary small">立即更新</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑥ 下载进度对话框 -->
+    <div class="item">
+      <div class="cap"><span class="num">06</span><span class="t">对话框 · 内置更新下载中</span><span class="d">下载完成后自动替换 exe 并重启</span></div>
+      <div class="win dark">
+        <div class="winbar">
+          <div class="brand"><img src="../CMWTAT_DIGITAL/CMWTAT.png" alt=""><span class="ttl">云萌 Windows 10+ 数字权利激活工具</span><span class="ver">V4.0.0.0</span></div>
+          <div class="caps"><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M1 10h10"/></svg></span><span class="capbtn"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span></div>
+        </div>
+        <div class="main">
+          <div class="toolbar"><span class="syschip"><i></i>Professional · 24100</span><div class="tools"><span class="pill">简体中文</span></div></div>
+          <div class="card"><div class="lbl">选择目标 SKU (默认值为当前 SKU)</div><div class="combo"><span>Professional</span></div><div class="seg"><span class="on">自动模式</span><span>手动模式</span></div></div>
+          <div class="btn-primary tall activate">激活</div>
+          <div class="rows"><div class="row"><span class="txt">版本无缝转换 (安装产品密钥而不激活)</span></div></div>
+          <div class="spacer"></div>
+        </div>
+        <div class="dialogstage">
+          <div class="dialog progress">
+            <h3>新版本可用！</h3>
+            <div class="pbody">正在下载更新… 64%</div>
+            <div class="bar"><i></i></div>
+            <div class="ptext">下载完成后将自动替换并重启程序</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note">
+    说明：此页仅为设计稿预览（与项目内 WPF 源码的配色、尺寸、文案保持一致），不参与编译。实际程序运行在 Windows 10/11（.NET Framework 4.5.2，WPF）。<br>
+    触发逻辑：首次运行 → 01 语言选择（默认 ئۇيغۇرچە）→ 02 扫码登录 → 03 主界面；之后启动若本地会话未过期则直接进入 03，并在后台向 t.losfer.cn 校验 token。
+  </div>
+</div>
+</body>
+</html>

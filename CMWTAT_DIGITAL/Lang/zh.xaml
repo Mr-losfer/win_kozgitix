@@ -214,6 +214,72 @@
         捐赠
     </sys:String>
 
+    <!-- Custom UI (language picker / Losfer login / GitHub update) -->
+    <sys:String x:Key="LanguageSelectTitle">
+        选择界面语言
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        之后可以随时在首页右上角切换
+    </sys:String>
+    <sys:String x:Key="Continue">
+        继续
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        扫码登录
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        使用 Losfer 账号扫描二维码，登录后即可使用
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        请使用 Losfer 扫描二维码
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        已扫码，请在手机上确认登录
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        已拒绝登录，请刷新二维码重试
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        二维码已过期，请刷新重试
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        网络异常，请检查网络后重试
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        登录成功
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        刷新二维码
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        正在获取二维码…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        二维码有效期 {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        退出登录
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        确定要退出当前账号吗？
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        正在下载更新… {0}%
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        下载更新失败，请稍后重试。
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        正在安装更新…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        无法替换当前程序，请手动下载：
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        帮助
+    </sys:String>
+
+
     <!--
         Attention:
         DO NOT USE ANY Indentation in Preserve Mode, Please!

@@ -214,6 +214,72 @@
         Donate
     </sys:String>
 
+    <!-- Custom UI (language picker / Losfer login / GitHub update) -->
+    <sys:String x:Key="LanguageSelectTitle">
+        Choose your language
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        You can switch it anytime from the home screen
+    </sys:String>
+    <sys:String x:Key="Continue">
+        Continue
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        Sign in with QR code
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        Scan the QR code with your Losfer account to continue
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        Scan the QR code with the Losfer app
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        Scanned — confirm sign-in on your phone
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        Sign-in was declined. Refresh the QR code and try again
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        The QR code has expired. Please refresh it
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        Network error. Check your connection and try again
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        Signed in successfully
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        Refresh QR code
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        Getting QR code…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        QR code valid for {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        Sign out
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        Are you sure you want to sign out of this account?
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        Downloading update… {0}%
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        Failed to download the update. Please try again later.
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        Installing update…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        Could not replace the running program. Please download it manually from:
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        Help
+    </sys:String>
+
+
     <!--
         Attention:
         DO NOT USE ANY Indentation in Preserve Mode, Please!

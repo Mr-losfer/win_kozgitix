@@ -214,6 +214,72 @@
         寄付
     </sys:String>
 
+    <!-- Custom UI (language picker / Losfer login / GitHub update) -->
+    <sys:String x:Key="LanguageSelectTitle">
+        表示言語を選択してください
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        後からホーム画面の右上でいつでも変更できます
+    </sys:String>
+    <sys:String x:Key="Continue">
+        続ける
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        QR コードでログイン
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        Losfer アカウントで QR コードをスキャンしてログイン
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        Losfer で QR コードをスキャンしてください
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        スキャン済み — スマートフォンでログインを確認してください
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        ログインが拒否されました。QR コードを更新して再試行してください
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        QR コードの有効期限が切れました。更新してください
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        ネットワークエラーです。接続を確認して再試行してください
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        ログインしました
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        QR コードを更新
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        QR コードを取得中…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        QR コードの有効期限 {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        ログアウト
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        現在のアカウントからログアウトしますか？
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        更新をダウンロード中… {0}%
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        更新のダウンロードに失敗しました。後でもう一度お試しください。
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        更新をインストール中…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        実行中のプログラムを置き換えできませんでした。手動でダウンロードしてください:
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        ヘルプ
+    </sys:String>
+
+
     <!--
         Attention:
         DO NOT USE ANY Indentation in Preserve Mode, Please!

@@ -1,3 +1,25 @@
+﻿# CMWTAT Digital Edition · win_kozgitix
+
+本仓库是 [TGSAN/CMWTAT_Digital_Edition](https://github.com/TGSAN/CMWTAT_Digital_Edition) 的修改版（GPL-2.0），由 [Mr-losfer](https://github.com/Mr-losfer) 维护。
+
+## 本版特性
+
+- **现代化界面**：黑白蓝极简风格，纯扁平设计（无阴影），页面切换与对话框带过渡动画
+- **多语言**：首次启动显示语言选择页（ئۇيغۇرچە / قازاقشا / 中文 / English，默认维吾尔语，维吾尔文与哈萨克文为 RTL 排版），首页右上角可随时切换语言（保留 ja / fr / ru）
+- **登录机制**：接入 Losfer 账号扫码登录（t.losfer.cn OAuth：获取二维码 → 轮询状态 → 获取用户信息），登录成功后才能使用软件；登录态使用 Windows DPAPI 加密保存在本地，有效期内自动登录
+- **版本检测与内置更新**：对接本仓库的 GitHub Releases（`/releases/latest`），发现新版本后可直接在软件内下载（带进度）并替换重启
+- **功能不变**：数字权利激活、版本转换、升级完整版、热补丁权益管理、自动/手动模式、命令行参数（`-a -h -e -l -?`）均保留
+
+界面预览：[docs/ui-preview.html](docs/ui-preview.html)　·　仓库配置集中在 [CMWTAT_DIGITAL/AppConfig.cs](CMWTAT_DIGITAL/AppConfig.cs)
+
+## 发布新版本（内置更新数据源）
+
+1. 以 `Release` 配置编译 `CMWTAT_DIGITAL` 项目（需 NuGet 还原 `packages.config`，并确保 `CMWTAT_DIGITAL/res/clipup.exe` 存在）。
+2. 把生成的 `CMWTAT_DIGITAL.exe` 重命名为 `CMWTAT_Digital_Release.exe`，作为资产上传到 GitHub Release（`.github/workflows/release.yml` 会在推送 `v*` 标签时自动完成这一步）。
+3. 标签请使用 `v4.0.0.0` 这类四段版本号，程序启动后会调用 GitHub Releases API 与当前版本比较。
+
+---
+
 # Official Site 官方网站
 
 [https://cmwtat.cloudmoe.com]

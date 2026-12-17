@@ -1,6 +1,4 @@
-﻿using iNKORE.UI.WPF.Modern;
-using iNKORE.UI.WPF.Modern.Common.IconKeys;
-using iNKORE.UI.WPF.Modern.Controls;
+﻿using CMWTAT_DIGITAL.Services;
 using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
 using OSVersionInfoClass;
@@ -17,18 +15,16 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Forms;
-using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using ContentDialog = iNKORE.UI.WPF.Modern.Controls.ContentDialog;
-using ContentDialogButtonClickEventArgs = iNKORE.UI.WPF.Modern.Controls.ContentDialogButtonClickEventArgs;
+using WinForms = System.Windows.Forms;
 
 namespace CMWTAT_DIGITAL
 {
 
     static class Constants
     {
-        public const string DefaultLang = "en"; // 缺省语言
+        public const string DefaultLang = "en"; // 缺省语言（也是所有缺失键的兜底语言）
     }
 
     /// <summary>
@@ -83,7 +79,9 @@ namespace CMWTAT_DIGITAL
     }
 
     /// <summary>
-    /// MainWindow.xaml 的交互逻辑
+    /// MainWindow.xaml 的交互逻辑（核心业务部分）。
+    /// 界面外壳 / 登录 / 对话框 / 更新 分别拆分在 MainWindow.Shell.cs、MainWindow.Login.cs、
+    /// MainWindow.Dialogs.cs、MainWindow.Update.cs 中，这里保留激活相关的业务逻辑。
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -198,12 +196,11 @@ namespace CMWTAT_DIGITAL
         public static Version version = OSVersionInfo.VersionWithoutEKB;
 
         /// <summary>
-        /// 加载指定语言（支持热加载）
+        /// 加载指定语言（支持热加载）。
+        /// 同时负责：RTL 方向、字体、窗口标题、语言菜单勾选、主题按钮提示、热补丁对话框文案。
         /// </summary>
         public void LoadLang(string LangName = Constants.DefaultLang)
         {
-
-            //MessageBox.Show(currentCultureInfo.Name);
 
             try
             {
@@ -213,14 +210,12 @@ namespace CMWTAT_DIGITAL
                 if (LangName != Constants.DefaultLang)
                 {
                     LocalLang = LangName;
-                    //btnChangeLang.Tag = LocalLang;
                 }
                 NotSupportLang = false;
             }
             catch
             {
                 NotSupportLang = true;
-                //System.Windows.MessageBox.Show("The " + LangName + " language pack was not found and the language was set to English.\nIf you want to use Chinese as the interface language, click the \"Language\" button to switch.");
                 langRd = System.Windows.Application.LoadComponent(new Uri(@"/CMWTAT_DIGITAL;component/Lang\" + Constants.DefaultLang + ".xaml", UriKind.Relative)) as ResourceDictionary;
                 NowLang = Constants.DefaultLang;
             }
@@ -235,7 +230,8 @@ namespace CMWTAT_DIGITAL
                 this.Resources.MergedDictionaries.Add(langRd);
             }
 
-            UpdateThemeSwitchButton();       // 语言变了，标题栏主题按钮的工具提示要跟着刷新
+            ApplyLanguageChrome();           // RTL / 字体 / 方向性图标 / 窗口标题
+            UpdateThemeSwitchButton();       // 语言变了，主题按钮的工具提示要跟着刷新
             BuildLangMenu();                 // 重建语言菜单：勾选项要指向新语言
             RefreshRebootlessUpdateDialog(); // 热补丁对话框的正文和主按钮文字是代码拼的，不会自动跟着语言走
         }
@@ -244,7 +240,7 @@ namespace CMWTAT_DIGITAL
 
         /// <summary>
         /// 动态检测程序里编译进了哪些语言：直接枚举 .g.resources 里的 lang/*.baml。
-        /// 这样以后往 Lang\ 里加一个 xx.xaml 就自动出现在菜单里，不用改代码。
+        /// ug / kk / zh / en 排在前面（AppConfig.PreferredLanguages），其余按字母序排在后面。
         /// </summary>
         private static List<string> GetAvailableLangs()
         {
@@ -267,9 +263,6 @@ namespace CMWTAT_DIGITAL
                     const string prefix = "lang/"; // WPF 会把资源键统一转成小写、并用正斜杠
                     const string suffix = ".baml";
 
-                    // 只取键不碰值：读 Value 会把每个 BAML 流都实例化出来，没必要。
-                    // 另外这里刻意不 Dispose：这个 ResourceSet 归我们自己 new 的 ResourceManager 管，
-                    // 但不值得为了省一个流去冒动到 WPF 资源加载的风险。
                     System.Collections.IDictionaryEnumerator en = res.GetEnumerator();
                     while (en.MoveNext())
                     {
@@ -291,9 +284,21 @@ namespace CMWTAT_DIGITAL
                 langs.Add(Constants.DefaultLang); // 兜底，至少别弹出一个空菜单
             }
 
+            // 优先语言排前面
+            List<string> ordered = new List<string>();
+            foreach (string pref in AppConfig.PreferredLanguages)
+            {
+                string match = langs.Find(delegate(string x) { return string.Equals(x, pref, StringComparison.OrdinalIgnoreCase); });
+                if (match != null && !ordered.Contains(match)) ordered.Add(match);
+            }
             langs.Sort(StringComparer.OrdinalIgnoreCase);
-            availableLangs = langs;
-            return langs;
+            foreach (string l in langs)
+            {
+                if (!ordered.Contains(l)) ordered.Add(l);
+            }
+
+            availableLangs = ordered;
+            return ordered;
         }
 
         /// <summary>
@@ -317,48 +322,65 @@ namespace CMWTAT_DIGITAL
         }
 
         /// <summary>
-        /// 重建标题栏的语言菜单，当前语言那一项用 CheckMark 图标标出。
-        /// 放在 LoadLang() 里调用：语言列表和勾选项只可能在这个时机变化，
-        /// 而且不用去和 FlyoutService 自己挂的 Click 处理器抢执行顺序。
+        /// 重建首页语言切换菜单（Popup 里的列表），当前语言那一项用对勾标出。
         /// </summary>
         private void BuildLangMenu()
         {
-            if (langMenuFlyout == null)
+            if (LangMenuPanel == null)
             {
                 return; // InitializeComponent() 之前
             }
 
-            langMenuFlyout.Items.Clear();
+            LangMenuPanel.Children.Clear();
 
             foreach (string code in GetAvailableLangs())
             {
-                // 这个库里没有 MenuFlyoutItem 这个类型，MenuFlyoutPresenter 本身就是个 ContextMenu，
-                // 所以菜单项用 WPF 原生的 MenuItem。
-                // 注意必须写全名：本文件同时 using 了 System.Windows.Forms，MenuItem 是有歧义的。
-                System.Windows.Controls.MenuItem item = new System.Windows.Controls.MenuItem
-                {
-                    Header = GetLangDisplayName(code),
-                    Tag = code
-                };
+                string displayName = GetLangDisplayName(code);
+                bool isCurrent = string.Equals(code, NowLang, StringComparison.OrdinalIgnoreCase);
 
-                if (string.Equals(code, NowLang, StringComparison.OrdinalIgnoreCase))
-                {
-                    // MenuItem.Icon 是 object，直接塞一个 FontIcon 进去即可
-                    item.Icon = new FontIcon { Icon = SegoeFluentIcons.CheckMark, FontSize = 14 };
-                }
+                Grid content = new Grid();
+                content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+                TextBlock nameText = new TextBlock();
+                nameText.Text = displayName;
+                nameText.FontSize = 13;
+                nameText.VerticalAlignment = VerticalAlignment.Center;
+                nameText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
+                if (isCurrent) nameText.FontWeight = FontWeights.SemiBold;
+
+                TextBlock check = new TextBlock();
+                check.FontFamily = new FontFamily("Segoe MDL2 Assets");
+                check.Text = isCurrent ? "\uE73E" : "";
+                check.FontSize = 11;
+                check.VerticalAlignment = VerticalAlignment.Center;
+                check.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+                Grid.SetColumn(check, 1);
+
+                content.Children.Add(nameText);
+                content.Children.Add(check);
+
+                Button item = new Button();
+                item.Style = (Style)this.FindResource("LangMenuItemButton");
+                item.Content = content;
+                item.Tag = code;
                 item.Click += LangMenuItem_Click;
-                langMenuFlyout.Items.Add(item);
+                LangMenuPanel.Children.Add(item);
             }
         }
 
         /// <summary>
-        /// 语言菜单项被点击：热切到对应语言。
+        /// 语言菜单项被点击：热切到对应语言，并写入本地设置。
         /// </summary>
         private void LangMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            System.Windows.Controls.MenuItem item = sender as System.Windows.Controls.MenuItem;
-            string code = item == null ? null : item.Tag as string;
+            Button button = sender as Button;
+            string code = button == null ? null : button.Tag as string;
+
+            if (LangPopup != null)
+            {
+                LangPopup.IsOpen = false;
+            }
 
             if (string.IsNullOrEmpty(code) || string.Equals(code, NowLang, StringComparison.OrdinalIgnoreCase))
             {
@@ -366,27 +388,28 @@ namespace CMWTAT_DIGITAL
             }
 
             ConsoleLog("Language switched to: " + code);
-            LoadLang(code); // 内部会刷新标题栏按钮的工具提示并重建本菜单
+            LoadLang(code);
+
+            if (settings != null)
+            {
+                settings.Language = NowLang;
+                settings.LanguageChosen = true;
+                SettingsStore.Save(settings);
+            }
         }
 
-        /// <summary>
-        /// 当前主题模式：null = 跟随系统，Dark = 深色，Light = 亮色。默认跟随系统。
-        /// </summary>
-        private ApplicationTheme? themeMode = null;
+        /// <summary>当前主题模式：System（跟随系统）/ Dark / Light。默认跟随系统。</summary>
+        private ThemeMode themeMode = ThemeMode.System;
 
-        /// <summary>
-        /// 应用当前主题模式（iNKORE.UI.WPF.Modern / Fluent Design）。
-        /// ApplicationTheme 置为 null 时，框架会自动读取系统主题，
-        /// 并在系统主题发生变化时实时跟随，无需自行轮询。
-        /// </summary>
+        /// <summary>应用当前主题（黑白蓝调色板由 Services.UiTheme 负责替换）。</summary>
         private void ApplyTheme()
         {
-            ThemeManager.Current.ApplicationTheme = themeMode;
+            UiTheme.Apply(themeMode);
             UpdateThemeSwitchButton();
         }
 
         /// <summary>
-        /// 让标题栏按钮的图标和工具提示与当前主题模式保持一致。
+        /// 让首页主题按钮的图标和工具提示与当前主题模式保持一致。
         /// 切换主题之后、以及切换语言（LoadLang）之后都需要调用。
         /// </summary>
         private void UpdateThemeSwitchButton()
@@ -398,26 +421,26 @@ namespace CMWTAT_DIGITAL
 
             string modeKey;
 
-            if (themeMode == ApplicationTheme.Dark)
+            if (themeMode == ThemeMode.Dark)
             {
-                themeSwitchIcon.Icon = SegoeFluentIcons.QuietHours;  // 月亮：深色
+                themeSwitchIcon.Text = "\uE708";  // 月亮：深色
                 modeKey = "ThemeMode_Dark";
             }
-            else if (themeMode == ApplicationTheme.Light)
+            else if (themeMode == ThemeMode.Light)
             {
-                themeSwitchIcon.Icon = SegoeFluentIcons.Brightness;  // 太阳：亮色
+                themeSwitchIcon.Text = "\uE706";  // 太阳：亮色
                 modeKey = "ThemeMode_Light";
             }
             else
             {
-                themeSwitchIcon.Icon = SegoeFluentIcons.System;      // 跟随系统
+                themeSwitchIcon.Text = "\uE770";  // 跟随系统
                 modeKey = "ThemeMode_System";
             }
 
             // 语言资源可能还没载入（Window_Activated 早于 Window_Loaded），
             // 此时先跳过，LoadLang() 载入语言之后会再刷新一次。
-            string tipFormat = this.Resources["ThemeSwitchToolTip"] as string;
-            string modeName = this.Resources[modeKey] as string;
+            string tipFormat = this.TryFindResource("ThemeSwitchToolTip") as string;
+            string modeName = this.TryFindResource(modeKey) as string;
 
             if (tipFormat != null && modeName != null)
             {
@@ -426,26 +449,32 @@ namespace CMWTAT_DIGITAL
         }
 
         /// <summary>
-        /// 标题栏主题切换按钮：在 系统 -> 深色 -> 亮色 -> 系统 三态之间循环。
+        /// 首页主题切换按钮：在 跟随系统 -> 深色 -> 亮色 -> 跟随系统 三态之间循环。
         /// </summary>
         private void themeSwitchBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (themeMode == null)
+            if (themeMode == ThemeMode.System)
             {
-                themeMode = ApplicationTheme.Dark;
+                themeMode = ThemeMode.Dark;
             }
-            else if (themeMode == ApplicationTheme.Dark)
+            else if (themeMode == ThemeMode.Dark)
             {
-                themeMode = ApplicationTheme.Light;
+                themeMode = ThemeMode.Light;
             }
             else
             {
-                themeMode = null;
+                themeMode = ThemeMode.System;
             }
 
-            ConsoleLog("Theme Mode switched to: " + (themeMode == null ? "System" : themeMode.ToString()));
+            ConsoleLog("Theme Mode switched to: " + themeMode.ToString());
 
             ApplyTheme();
+
+            if (settings != null)
+            {
+                settings.ThemeMode = themeMode.ToString();
+                SettingsStore.Save(settings);
+            }
         }
 
         string ProductVersion = "0.0.0.0"; // 存储程序版本
@@ -458,8 +487,6 @@ namespace CMWTAT_DIGITAL
             Assembly assembly = Assembly.GetExecutingAssembly();
 
             ConsoleLog("AppAssemblyFullName: " + assembly.FullName);
-
-            // 获取程序集元数据 
 
             AssemblyCopyrightAttribute copyright = (AssemblyCopyrightAttribute)
             Attribute.GetCustomAttribute(assembly, typeof(AssemblyCopyrightAttribute));
@@ -475,18 +502,16 @@ namespace CMWTAT_DIGITAL
 
         public string SystemEdition = OSVersionInfo.Edition;
 
-        // 仅用于日志诊断；实际配色由 ApplyTheme() / ThemeManager 负责
+        // 仅用于日志诊断；实际配色由 ApplyTheme() / UiTheme 负责
         string WindowsTheme = "Light";
 
-        NotifyIcon notifyIcon;
+        WinForms.NotifyIcon notifyIcon;
 
         public void CheckWindowsTheme()
         {
             var uiSettings = new Windows.UI.ViewManagement.UISettings();
             Windows.UI.Color Wcolor = uiSettings.GetColorValue(Windows.UI.ViewManagement.UIColorType.Background);
             System.Drawing.Color Scolor = System.Drawing.Color.FromArgb(Wcolor.R, Wcolor.G, Wcolor.B);
-            float hue = Scolor.GetHue(); // 色调
-            float saturation = Scolor.GetSaturation(); // 饱和度
             float lightness = Scolor.GetBrightness(); // 亮度
 
             if (lightness > 0.75)
@@ -497,15 +522,12 @@ namespace CMWTAT_DIGITAL
             {
                 WindowsTheme = "Dark";
             }
-
-            //ConsoleLog("Windows Theme Background is: " + Wcolor);
-            //ConsoleLog("Windows Theme Brightness is: " + lightness);
-            //ConsoleLog("Windows Theme Mode is: " + WindowsTheme);
         }
 
         public MainWindow()
         {
             InitializeComponent();
+            InitLoginTimers();
             LoadTitleBarIcon();
         }
 
@@ -518,7 +540,7 @@ namespace CMWTAT_DIGITAL
                 PrivateExtractIcons(exePath, 0, 256, 256, hIcons, null, 1, 0);
                 if (hIcons[0] != IntPtr.Zero)
                 {
-                    TitleBarIcon.Source = Imaging.CreateBitmapSourceFromHIcon(
+                    TitleBarIcon.Source = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
                         hIcons[0], Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
                     DestroyIcon(hIcons[0]);
                 }
@@ -532,63 +554,18 @@ namespace CMWTAT_DIGITAL
 
         bool is_auto = true; //是否为自动模式，false为手动
 
-        /// <summary>
-        /// 检查更新
-        /// </summary>
-        private void CheckUpdate()
-        {
-            try
-            {
-                string check_update_json = GetHttpWebRequest("https://cmwtat.cloudmoe.com/api/check_update?version=" + ProductVersion);
-                JObject check_update_jsonobj = JObject.Parse(check_update_json);
-                List<Frequency> check_update_list = new List<Frequency>();
-                JValue latest_version = (JValue)check_update_jsonobj["latest"];
-                JValue oldest_version = (JValue)check_update_jsonobj["oldest"];
-                //System.Windows.MessageBox.Show(latest_version.ToString());
-                Version CurrentVersion = new Version(ProductVersion);
-                Version LatestVersion = new Version(latest_version.ToString());
-                Version AllowedVersion = new Version(oldest_version.ToString());
-                if (CurrentVersion >= LatestVersion) // 当前版本大于等于最新版本
-                {
-                    //System.Windows.MessageBox.Show("无需更新");
-                }
-                if (CurrentVersion < LatestVersion) // 当前版本小于最新版本
-                {
-                    actbtn.Dispatcher.Invoke(new Action(() =>
-                    {
-                        if (CurrentVersion < AllowedVersion) // 当前版本小于最低允许版本
-                        {
-                            this.DialogUpdate.IsSecondaryButtonEnabled = false;
-                            //System.Windows.MessageBox.Show("必须更新");
-                        }
-                        else
-                        {
-                            this.DialogUpdate.IsSecondaryButtonEnabled = true;
-                        }
-                        this.DialogUpdate.Title = (string)this.Resources["UpdateTitle"];
-                        this.DialogUpdateText.Text = (string)this.Resources["UpdateText"] + "\r\n" + (string)this.Resources["CurrentVersion"] + ": " + ProductVersion + "\r\n" + (string)this.Resources["LatestVersion"] + ": " + latest_version.ToString();
-                        OpenDialog(this.DialogUpdate);
-                    }));
-                    //System.Windows.MessageBox.Show("需要更新");
-                }
-            }
-            catch
-            {
-            }
-        }
-
         public static string StaticServerDomain = "https://uwa-static.cloudmoe.com"; // 静态服务器
         public static string MainServerDomain = "https://cmwtat.cloudmoe.com"; // 主要服务器
         public static string BackupServerDomain = "https://kms.kumo.moe"; // 备用服务器
 
         private void LoadOSList()
         {
-
             int is_selected = 0; //是否已经自动选择,0未选择，1普通模式，2实验模式，3离线KMS模式
 
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                OpenDialog(DialogWait);
+                if (currentView != MainView) return;
+                ShowLoadingDialog(GetRes("Loading", "Loading"));
             }));
 
             try
@@ -617,7 +594,7 @@ namespace CMWTAT_DIGITAL
 
                     //按照优先级判断，如果已经自动选择则忽略新的
                     //选择带版本号
-                    if (String.Equals(jsonobj["OS"][i].ToString(), SystemEdition + version.Build, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)//jsonobj["OS"][i].ToString() == SystemEdition + version.Build
+                    if (String.Equals(jsonobj["OS"][i].ToString(), SystemEdition + version.Build, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)
                     {
                         now_os_index = i;
                         checked_os = SystemEdition + version.Build;
@@ -625,7 +602,7 @@ namespace CMWTAT_DIGITAL
                     }
 
                     //选择带版本号Offline-KMS
-                    if (String.Equals(jsonobj["OS"][i].ToString(), "(Offline-KMS) " + SystemEdition + version.Build, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)//旧的方法：jsonobj["OS"][i].ToString() == "(Experimental) " + SystemEdition，新方法忽略大小写并提升效率
+                    if (String.Equals(jsonobj["OS"][i].ToString(), "(Offline-KMS) " + SystemEdition + version.Build, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)
                     {
                         now_os_index = i;
                         checked_os = "(Offline-KMS) " + SystemEdition + version.Build;
@@ -633,7 +610,7 @@ namespace CMWTAT_DIGITAL
                     }
 
                     //选择不带版本号
-                    if (String.Equals(jsonobj["OS"][i].ToString(), SystemEdition, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)//jsonobj["OS"][i].ToString() == SystemEdition
+                    if (String.Equals(jsonobj["OS"][i].ToString(), SystemEdition, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)
                     {
                         now_os_index = i;
                         checked_os = SystemEdition;
@@ -641,7 +618,7 @@ namespace CMWTAT_DIGITAL
                     }
 
                     //选择不带版本号Offline-KMS
-                    if (String.Equals(jsonobj["OS"][i].ToString(), "(Offline-KMS) " + SystemEdition, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)//旧的方法：jsonobj["OS"][i].ToString() == "(Experimental) " + SystemEdition，新方法忽略大小写并提升效率
+                    if (String.Equals(jsonobj["OS"][i].ToString(), "(Offline-KMS) " + SystemEdition, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)
                     {
                         now_os_index = i;
                         checked_os = "(Offline-KMS) " + SystemEdition;
@@ -649,7 +626,7 @@ namespace CMWTAT_DIGITAL
                     }
 
                     //选择不带版本号实验
-                    if (String.Equals(jsonobj["OS"][i].ToString(), "(Experimental) " + SystemEdition, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)//旧的方法：jsonobj["OS"][i].ToString() == "(Experimental) " + SystemEdition，新方法忽略大小写并提升效率
+                    if (String.Equals(jsonobj["OS"][i].ToString(), "(Experimental) " + SystemEdition, StringComparison.CurrentCultureIgnoreCase) && is_selected == 0)
                     {
                         now_os_index = i;
                         checked_os = "(Experimental) " + SystemEdition;
@@ -658,43 +635,39 @@ namespace CMWTAT_DIGITAL
                     list.Add(freq);
                 }
 
+                bool aborted = false;
                 actbtn.Dispatcher.Invoke(new Action(() =>
                 {
+                    if (currentView != MainView) { aborted = true; return; }
+
                     this.SystemEditionText.ItemsSource = list;//控件的ID
 
                     if (is_selected == 0)//没有匹配
                     {
                         this.SystemEditionText.SelectedIndex = 0;
-                        this.DialogWithOKToCloseDialog.Title = (string)this.Resources["Attention"];
-                        this.DialogWithOKToCloseDialogText.Text = (string)this.Resources["May_be_not_be_supported"] + "\r\n(" + (string)this.Resources["System_Edition"] + ": " + SystemEdition + version.Build + ")";
-                        OpenDialog(this.DialogWithOKToCloseDialog);
+                        ShowMessageDialog((string)this.Resources["Attention"],
+                            (string)this.Resources["May_be_not_be_supported"] + "\r\n(" + (string)this.Resources["System_Edition"] + ": " + SystemEdition + version.Build + ")");
                     }
                     else if (is_selected == 2)//只找到实验性
                     {
                         this.SystemEditionText.SelectedIndex = now_os_index;
-                        this.DialogWithOKToCloseDialog.Title = (string)this.Resources["Attention"];
-                        this.DialogWithOKToCloseDialogText.Text = (string)this.Resources["Only_find_experimental"] + "\r\n(" + (string)this.Resources["System_Edition"] + ": " + SystemEdition + version.Build + ")";
-                        OpenDialog(this.DialogWithOKToCloseDialog);
+                        ShowMessageDialog((string)this.Resources["Attention"],
+                            (string)this.Resources["Only_find_experimental"] + "\r\n(" + (string)this.Resources["System_Edition"] + ": " + SystemEdition + version.Build + ")");
                     }
                     else if (is_selected == 3)//只找到长期KMS
                     {
                         this.SystemEditionText.SelectedIndex = now_os_index;
-                        this.DialogWithOKToCloseDialog.Title = (string)this.Resources["Attention"];
-                        this.DialogWithOKToCloseDialogText.Text = (string)this.Resources["Only_find_ltok"] + "\r\n(" + (string)this.Resources["System_Edition"] + ": " + SystemEdition + version.Build + ")";
-                        OpenDialog(this.DialogWithOKToCloseDialog);
+                        ShowMessageDialog((string)this.Resources["Attention"],
+                            (string)this.Resources["Only_find_ltok"] + "\r\n(" + (string)this.Resources["System_Edition"] + ": " + SystemEdition + version.Build + ")");
                     }
                     else
                     {
                         this.SystemEditionText.SelectedIndex = now_os_index;
+                        HideDialog();
                     }
                 }));
 
-                //this.SystemEditionText.SelectedIndex = now_os_index;
-
-                actbtn.Dispatcher.Invoke(new Action(() =>
-                {
-                    DialogWait.Hide();
-                }));
+                if (aborted) return;
 
                 if (App.autoact == true)//自动激活
                 {
@@ -709,7 +682,7 @@ namespace CMWTAT_DIGITAL
                             {
                                 actbtn.Dispatcher.Invoke(new Action(() =>
                                 {
-                                    DialogWithOKToCloseDialog.Hide();
+                                    HideDialog();
                                 }));
                                 actthread.Start();
                             }
@@ -720,7 +693,7 @@ namespace CMWTAT_DIGITAL
                                     int tipShowMilliseconds = 0;
                                     string tipTitle = (string)this.Resources["notifyIconTitle"];
                                     string tipContent = (string)this.Resources["notify_May_be_not_be_supported_try"]; //提示不支持可尝试实验性
-                                    ToolTipIcon tipType = ToolTipIcon.None;
+                                    WinForms.ToolTipIcon tipType = WinForms.ToolTipIcon.None;
                                     notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
                                     Exit_Button_Click(null, null);//退出
                                 }
@@ -732,7 +705,7 @@ namespace CMWTAT_DIGITAL
                                 int tipShowMilliseconds = 0;
                                 string tipTitle = (string)this.Resources["notifyIconTitle"];
                                 string tipContent = (string)this.Resources["notify_May_be_not_be_supported_exit"]; //提示不支持并退出（实验性开启）
-                                ToolTipIcon tipType = ToolTipIcon.None;
+                                WinForms.ToolTipIcon tipType = WinForms.ToolTipIcon.None;
                                 notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
                                 Exit_Button_Click(null, null);//退出
                             }
@@ -744,12 +717,9 @@ namespace CMWTAT_DIGITAL
             {
                 actbtn.Dispatcher.Invoke(new Action(() =>
                 {
-                    DialogWait.Hide();
-                }));
-
-                actbtn.Dispatcher.Invoke(new Action(() =>
-                {
-                    OpenDialog(DialogWithExit);
+                    if (currentView != MainView) return;
+                    HideDialog();
+                    ShowExitDialog();
                 }));
 
                 if (App.hiderun == true && App.autoact == true)
@@ -757,12 +727,17 @@ namespace CMWTAT_DIGITAL
                     int tipShowMilliseconds = 0;
                     string tipTitle = (string)this.Resources["notifyIconTitle"];
                     string tipContent = (string)this.Resources["notify_Disconnect_to_server_exit"]; //提示无法连接服务器退出
-                    ToolTipIcon tipType = ToolTipIcon.None;
-                    notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
+                    WinForms.ToolTipIcon tipType = WinForms.ToolTipIcon.None;
+                    if (notifyIcon != null) notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
                     Exit_Button_Click(null, null);//退出
                 }
             }
-            CheckUpdate(); // 检查更新
+
+            // 检查更新（GitHub Releases）
+            actbtn.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (currentView == MainView) CheckUpdateAsync();
+            }));
         }
 
         private void CheckWindowsCore()
@@ -771,7 +746,11 @@ namespace CMWTAT_DIGITAL
             {
                 upgradefullbtn.IsEnabled = false;
                 upgradefullbtn.Visibility = Visibility.Collapsed;
-                this.Height -= 65;
+            }
+            else
+            {
+                upgradefullbtn.IsEnabled = true;
+                upgradefullbtn.Visibility = Visibility.Visible;
             }
         }
 
@@ -781,7 +760,11 @@ namespace CMWTAT_DIGITAL
             {
                 rebootlessupdatebtn.IsEnabled = false;
                 rebootlessupdatebtn.Visibility = Visibility.Collapsed;
-                this.Height -= 65;
+            }
+            else
+            {
+                rebootlessupdatebtn.IsEnabled = true;
+                rebootlessupdatebtn.Visibility = Visibility.Visible;
             }
         }
 
@@ -789,13 +772,6 @@ namespace CMWTAT_DIGITAL
         {
             Thread actthread = new Thread(RunActWithUI);
             actthread.Start();
-
-            //RunAct();
-            //LoadOSList();
-
-            //MessageBox.Show(json);
-            //MessageBox.Show(rss["OS"][0].ToString());
-            //MessageBox.Show(SystemEdition);
         }
 
         private void installbtn_Click(object sender, RoutedEventArgs e)
@@ -806,13 +782,17 @@ namespace CMWTAT_DIGITAL
 
         private void upgradefullbtn_Click(object sender, RoutedEventArgs e)
         {
-            OpenDialog(this.DialogUpgradeFullVersion);
-        }
-
-        private void UpgradeFullVersionWindows_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-        {
-            Thread upgradethread = new Thread(RunUpgradeFullVersion);
-            upgradethread.Start();
+            DialogOptions options = new DialogOptions();
+            options.Title = (string)this.Resources["UpgradeFullVersionWindowsTitle"];
+            options.Message = (string)this.Resources["UpgradeFullVersionWindowsText"];
+            options.PrimaryText = (string)this.Resources["OK"];
+            options.PrimaryAction = delegate
+            {
+                Thread upgradethread = new Thread(RunUpgradeFullVersion);
+                upgradethread.Start();
+            };
+            options.CloseText = (string)this.Resources["Cancel"];
+            ShowDialog(options);
         }
 
         #region 热补丁（Rebootless Update）权益
@@ -825,11 +805,7 @@ namespace CMWTAT_DIGITAL
         private const string AllowRebootlessUpdatesProviderSet = "AllowRebootlessUpdates_ProviderSet";
 
         /// <summary>
-        /// 打开 HKLM 的 64 位视图。
-        /// 当前工程是 AnyCPU + Prefer32Bit=false，本来就跑在 64 位下；但只要有人把
-        /// PlatformTarget 改成 x86，HKLM\SOFTWARE\... 就会被 WOW64 悄悄重定向到
-        /// WOW6432Node，写进去对系统完全无效且不会报错。所以这里显式指定视图。
-        /// （32 位系统上这个参数会被忽略，不影响。）
+        /// 打开 HKLM 的 64 位视图（避免 32 位进程被 WOW64 重定向到 WOW6432Node）。
         /// </summary>
         private static RegistryKey OpenLocalMachine64()
         {
@@ -837,8 +813,7 @@ namespace CMWTAT_DIGITAL
         }
 
         /// <summary>
-        /// 是否已开启热补丁权益：三个值必须都存在且为 1，
-        /// 只要有一个缺失或者不等于 1，就按“未开启（跟随订阅默认）”处理。
+        /// 是否已开启热补丁权益：三个值必须都存在且为 1。
         /// </summary>
         private static bool IsRebootlessUpdateEnabled()
         {
@@ -853,15 +828,11 @@ namespace CMWTAT_DIGITAL
             }
             catch (Exception e)
             {
-                // 读不到就当没开：这里只用来显示状态，不该把整个对话框拖挂
                 ConsoleLog("IsRebootlessUpdateEnabled failed: " + e.Message);
                 return false;
             }
         }
 
-        /// <summary>
-        /// 读一个 DWORD；键或值不存在、或者类型不是 DWORD 时返回 null。
-        /// </summary>
         private static int? ReadDword(RegistryKey baseKey, string subKey, string name)
         {
             using (RegistryKey key = baseKey.OpenSubKey(subKey))
@@ -898,7 +869,6 @@ namespace CMWTAT_DIGITAL
 
         private static void WriteDword(RegistryKey baseKey, string subKey, string name, int value)
         {
-            // 没装过热补丁的机器上这些键可能压根不存在，CreateSubKey 会顺手建出来
             using (RegistryKey key = baseKey.CreateSubKey(subKey))
             {
                 if (key == null)
@@ -920,10 +890,26 @@ namespace CMWTAT_DIGITAL
             }
         }
 
+        // 热补丁对话框的文案（由 RefreshRebootlessUpdateDialog 按当前语言和注册表状态生成）
+        private string rebootlessDialogStatusText = null;
+        private string rebootlessDialogDescription = null;
+        private string rebootlessDialogPrimaryText = null;
+
         private void rebootlessupdatebtn_Click(object sender, RoutedEventArgs e)
         {
             RefreshRebootlessUpdateDialog(); // 每次打开都重新检测一次注册表
-            OpenDialog(this.DialogRebootlessUpdate);
+            if (rebootlessDialogStatusText == null || rebootlessDialogDescription == null || rebootlessDialogPrimaryText == null)
+            {
+                return;
+            }
+
+            DialogOptions options = new DialogOptions();
+            options.Title = (string)this.Resources["RebootlessUpdateTitle"];
+            options.Message = rebootlessDialogStatusText + "\r\n" + rebootlessDialogDescription;
+            options.PrimaryText = rebootlessDialogPrimaryText;
+            options.PrimaryAction = RebootlessUpdate_PrimaryAction;
+            options.CloseText = (string)this.Resources["Cancel"];
+            ShowDialog(options);
         }
 
         /// <summary>
@@ -938,37 +924,28 @@ namespace CMWTAT_DIGITAL
         }
 
         /// <summary>
-        /// 按注册表里的实际状态刷新热补丁对话框的正文和主按钮文字。
+        /// 按注册表里的实际状态刷新热补丁对话框的文案。
         /// 打开对话框之前、执行操作之后、以及切换语言（LoadLang）之后都需要调用。
         /// </summary>
         private void RefreshRebootlessUpdateDialog()
         {
-            if (DialogRebootlessUpdate == null || DialogRebootlessUpdateText == null)
+            if (DialogTitleText == null)
             {
                 return; // InitializeComponent() 之前
             }
 
             bool enabled = IsRebootlessUpdateEnabled();
 
-            string statusText = GetRebootlessUpdateStatusText(enabled);
-            string description = this.Resources["RebootlessUpdateText"] as string;
+            rebootlessDialogStatusText = GetRebootlessUpdateStatusText(enabled);
+            rebootlessDialogDescription = this.Resources["RebootlessUpdateText"] as string;
             // 已开启 -> 主按钮是“恢复默认”；未开启 -> 主按钮是“开启权益”
-            string primaryText = this.Resources[enabled ? "RebootlessUpdateRestoreBtn" : "RebootlessUpdateEnableBtn"] as string;
-
-            // 语言资源可能还没载入（LoadLang 会在载入之后再调一次），此时先跳过
-            if (statusText == null || description == null || primaryText == null)
-            {
-                return;
-            }
-
-            DialogRebootlessUpdate.PrimaryButtonText = primaryText;
-            DialogRebootlessUpdateText.Text = statusText + "\r\n" + description;
+            rebootlessDialogPrimaryText = this.Resources[enabled ? "RebootlessUpdateRestoreBtn" : "RebootlessUpdateEnableBtn"] as string;
         }
 
         /// <summary>
         /// 对话框主按钮：它是个开关，已开启就恢复默认，未开启就开启。
         /// </summary>
-        private void RebootlessUpdate_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+        private void RebootlessUpdate_PrimaryAction()
         {
             bool enable = !IsRebootlessUpdateEnabled();
 
@@ -981,9 +958,9 @@ namespace CMWTAT_DIGITAL
             {
                 // 最常见的就是没以管理员身份运行，写 HKLM 会被拒
                 ConsoleLog("Failed to set rebootless update entitlement: " + ex.Message);
+                RefreshRebootlessUpdateDialog();
                 ShowRebootlessUpdateResult((string)this.Resources["ErrorTitle"],
                     (string)this.Resources["RebootlessUpdateFailed"] + "\r\n" + (string)this.Resources["SysMsg"] + "\r\n" + ex.Message);
-                RefreshRebootlessUpdateDialog();
                 return;
             }
 
@@ -997,13 +974,10 @@ namespace CMWTAT_DIGITAL
         /// </summary>
         private void ShowRebootlessUpdateResult(string title, string text)
         {
-            // 此刻热补丁对话框还没关完（正在处理它的主按钮点击），框架又限定同一时间
-            // 只能开一个对话框，所以排到消息队列后面，等它关掉再弹结果。
+            // 等当前对话框关闭、点击事件处理完再弹结果
             this.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
             {
-                this.DialogWithOKToCloseDialog.Title = title;
-                this.DialogWithOKToCloseDialogText.Text = text;
-                OpenDialog(this.DialogWithOKToCloseDialog);
+                ShowMessageDialog(title, text);
             }));
         }
 
@@ -1049,29 +1023,10 @@ namespace CMWTAT_DIGITAL
             throw new Exception(outex);
         }
 
-        /// <summary>
-        /// 显示 ContentDialog。框架限定同一时间只能打开一个对话框，
-        /// 因此先关闭已打开的那个（与旧的 IsOpen = true 行为一致）。
-        /// </summary>
-        private void OpenDialog(ContentDialog dialog)
-        {
-            ContentDialog opened = ContentDialog.GetOpenDialog(this);
-            if (opened == dialog)
-            {
-                return;
-            }
-            if (opened != null)
-            {
-                opened.Hide();
-            }
-            dialog.Hide();
-            dialog.ShowAsync(ContentDialogPlacement.InPlace); // 不阻塞 UI 线程
-        }
-
         private void Exit_Button_Click(object sender, EventArgs e)
         {
             DelectTempFile();
-            notifyIcon.Visible = false;
+            if (notifyIcon != null) notifyIcon.Visible = false;
             System.Windows.Application.Current.Shutdown();
         }
 
@@ -1083,10 +1038,21 @@ namespace CMWTAT_DIGITAL
             LicenseTaskOptions options = null;
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
+                string edition = null;
+                object selected = this.SystemEditionText.SelectedItem;
+                if (selected != null && selected.GetType() == typeof(Frequency))
+                {
+                    edition = ((Frequency)selected).DisplayOS;
+                }
+                if (edition == null)
+                {
+                    edition = this.SystemEditionText.Text;
+                }
+
                 options = new LicenseTaskOptions
                 {
                     IsAuto = is_auto,
-                    SystemEdition = this.SystemEditionText.Text,
+                    SystemEdition = edition,
                     ManualKey = this.SystemEditionTextInput.Text
                 };
             }));
@@ -1109,38 +1075,37 @@ namespace CMWTAT_DIGITAL
         /// <summary>
         /// 呈现 RunAct / RunInstall 的执行结果：关闭进度对话框并弹出结果对话框。
         /// </summary>
-        /// <param name="result">执行结果。</param>
-        /// <param name="busyLangKey">复位进度文字所使用的语言资源键。</param>
-        /// <param name="doneLangKey">成功时显示内容的语言资源键。</param>
-        /// <param name="notifyWhenHideRun">静默模式下是否弹出气泡提示并退出。</param>
         private void ShowTaskResult(LicenseTaskResult result, string busyLangKey, string doneLangKey, bool notifyWhenHideRun)
         {
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.DialogActProg.Hide();
-                this.activatingtext.Text = (string)this.Resources[busyLangKey];
+                HideDialog();
 
                 string tipContent;
                 if (result.Succeeded == false)
                 {
                     tipContent = GetErrorMessage(result);
-                    this.DialogWithOKToCloseDialog.Title = (string)this.Resources["ErrorTitle"]; //错误标题
-                    this.DialogWithOKToCloseDialogText.Text = tipContent + "\r\n" + (string)this.Resources["ErrorCode"] + result.Code; //错误代码 如：错误信息\r\nCode：000
-                    OpenDialog(this.DialogWithOKToCloseDialog);
+                    ShowMessageDialog((string)this.Resources["ErrorTitle"],
+                        tipContent + "\r\n" + (string)this.Resources["ErrorCode"] + result.Code); //错误代码 如：错误信息\r\nCode：000
                 }
                 else
                 {
                     tipContent = (string)this.Resources[doneLangKey];
-                    this.DialogWithOKToCloseDialogDonate.Title = (string)this.Resources["CompleteTitle"]; //完成标题
-                    this.DialogWithOKToCloseDialogDonateText.Text = tipContent;
-                    OpenDialog(this.DialogWithOKToCloseDialogDonate);
+                    DialogOptions options = new DialogOptions();
+                    options.Title = (string)this.Resources["CompleteTitle"]; //完成标题
+                    options.Message = tipContent;
+                    options.PrimaryText = (string)this.Resources["DonateBtn"];
+                    options.PrimaryKeepsOpen = true; // 和原版一致：点捐赠只打开网页，不关闭对话框
+                    options.PrimaryAction = OpenDonatePage;
+                    options.CloseText = (string)this.Resources["Refuse"];
+                    ShowDialog(options);
                 }
 
                 if (notifyWhenHideRun == true && App.hiderun == true && App.autoact == true)
                 {
                     int tipShowMilliseconds = 0;
                     string tipTitle = (string)this.Resources["notifyIconTitle"];
-                    ToolTipIcon tipType = ToolTipIcon.None;
+                    WinForms.ToolTipIcon tipType = WinForms.ToolTipIcon.None;
                     notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
                     Exit_Button_Click(null, null);
                 }
@@ -1156,8 +1121,8 @@ namespace CMWTAT_DIGITAL
 
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.activatingtext.Text = (string)this.Resources["RunInstall_Converting"]; //提示转换中
-                OpenDialog(this.DialogActProg);
+                lastProgressText = (string)this.Resources["RunInstall_Converting"]; //提示转换中
+                ShowLoadingDialog(lastProgressText);
             }));
 
             LicenseTaskResult result = RunInstall(options, ReportInstallProgress);
@@ -1165,24 +1130,24 @@ namespace CMWTAT_DIGITAL
             ShowTaskResult(result, "RunInstall_Converting", "DonateTextConverted", false); //完成转换内容
         }
 
+        /// <summary>进度对话框上当前显示的文字（供托盘气泡复用）。</summary>
+        private string lastProgressText = "";
+
         /// <summary>
         /// RunInstall 的进度回调：更新进度对话框上的提示文字。
         /// </summary>
-        /// <param name="langKey">提示文字对应的语言资源键。</param>
         private void ReportInstallProgress(string langKey)
         {
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.activatingtext.Text = (string)this.Resources[langKey];
+                lastProgressText = (string)this.Resources[langKey];
+                UpdateLoadingDialogText(lastProgressText);
             }));
         }
 
         /// <summary>
         /// 安装（转换）产品密钥。不涉及任何 UI 操作，可在任意线程调用。
         /// </summary>
-        /// <param name="options">运行参数，由调用方提前收集。</param>
-        /// <param name="onProgress">进度回调，参数为语言资源键，可为 null。</param>
-        /// <returns>执行结果，由调用方决定如何呈现。</returns>
         public LicenseTaskResult RunInstall(LicenseTaskOptions options, Action<string> onProgress = null)
         {
             ExportTempFile();
@@ -1271,8 +1236,8 @@ namespace CMWTAT_DIGITAL
         {
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.activatingtext.Text = (string)this.Resources["RunUpgradeFullVersion_Upgrading"]; //提示升级中
-                OpenDialog(this.DialogActProg);
+                lastProgressText = (string)this.Resources["RunUpgradeFullVersion_Upgrading"]; //提示升级中
+                ShowLoadingDialog(lastProgressText);
             }));
             RunCMD(@"sc start sppsvc");
             RunCMD(@"sc start wuauserv");
@@ -1282,7 +1247,7 @@ namespace CMWTAT_DIGITAL
             RunCLI("ChangePK.exe", ".", "/ProductKey MH37W-N47XK-V7XM9-C7227-GCQG9"); // KMS Pro N
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.DialogActProg.Hide();
+                HideDialog();
             }));
         }
 
@@ -1294,9 +1259,9 @@ namespace CMWTAT_DIGITAL
                 {
                     int tipShowMilliseconds = 0;
                     string tipTitle = (string)this.Resources["notifyIconTitle"];
-                    string tipContent = this.activatingtext.Text;
-                    ToolTipIcon tipType = ToolTipIcon.None;
-                    notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
+                    string tipContent = lastProgressText;
+                    WinForms.ToolTipIcon tipType = WinForms.ToolTipIcon.None;
+                    if (notifyIcon != null) notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
                 }
             }));
         }
@@ -1310,8 +1275,8 @@ namespace CMWTAT_DIGITAL
 
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.activatingtext.Text = (string)this.Resources["RunAct_Activating"]; //提示激活中
-                OpenDialog(this.DialogActProg);
+                lastProgressText = (string)this.Resources["RunAct_Activating"]; //提示激活中
+                ShowLoadingDialog(lastProgressText);
                 ShowBallSameDig();
             }));
 
@@ -1325,12 +1290,12 @@ namespace CMWTAT_DIGITAL
         /// <summary>
         /// RunAct 的进度回调：更新进度对话框上的提示文字，并同步气泡提示。
         /// </summary>
-        /// <param name="langKey">提示文字对应的语言资源键。</param>
         private void ReportActProgress(string langKey)
         {
             actbtn.Dispatcher.Invoke(new Action(() =>
             {
-                this.activatingtext.Text = (string)this.Resources[langKey];
+                lastProgressText = (string)this.Resources[langKey];
+                UpdateLoadingDialogText(lastProgressText);
                 ShowBallSameDig();
             }));
         }
@@ -1338,9 +1303,6 @@ namespace CMWTAT_DIGITAL
         /// <summary>
         /// 激活（获取数字权利）。不涉及任何 UI 操作，可在任意线程调用。
         /// </summary>
-        /// <param name="options">运行参数，由调用方提前收集。</param>
-        /// <param name="onProgress">进度回调，参数为语言资源键，可为 null。</param>
-        /// <returns>执行结果，由调用方决定如何呈现。</returns>
         public LicenseTaskResult RunAct(LicenseTaskOptions options, Action<string> onProgress = null)
         {
             ExportTempFile();
@@ -1502,7 +1464,6 @@ namespace CMWTAT_DIGITAL
                         {
                             ticket = GetHttpWebRequest(StaticServerDomain + "/Tickets/" + packageFamilyName + ".xml");
                         }
-                        //System.Windows.MessageBox.Show(ticket);
                     }
                     catch (Exception e)
                     {
@@ -1542,7 +1503,7 @@ namespace CMWTAT_DIGITAL
                 }
 
                 string systemTicketFile = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Microsoft\\Windows\\ClipSVC\\GenuineTicket\\GenuineTicket.xml";
-                if (mode != "4") 
+                if (mode != "4")
                 {
                     File.WriteAllText(systemTicketFile, ticket, Encoding.UTF8);
                     RunCLI("ChangePK.exe", ".", "/ProductKey " + key);
@@ -1606,9 +1567,6 @@ namespace CMWTAT_DIGITAL
                 myProcess.StartInfo.CreateNoWindow = true;//不显示程序窗口 
                 myProcess.StartInfo.Arguments = var;
                 myProcess.StartInfo.WorkingDirectory = wdPath;
-                //myProcess.Arguments = "/c chcp 65001 > nul && cmd /c \"" + PHPRuntimePath + "\" \"" + path + "\" " + var;
-                //myProcess.Arguments = "/c " & Commands
-                //myProcess.StartInfo.StandardOutputEncoding = Encoding.UTF8;
                 myProcess.Start();
                 myProcess.WaitForExit(120 * 1000);
                 StreamReader myStreamReader = myProcess.StandardOutput;
@@ -1638,9 +1596,6 @@ namespace CMWTAT_DIGITAL
                 myProcess.StartInfo.RedirectStandardOutput = true;//由调用程序获取输出信息 
                 myProcess.StartInfo.CreateNoWindow = true;//不显示程序窗口 
                 myProcess.StartInfo.Arguments = "/c chcp 437 > nul && cmd /c \"" + var + "\"";
-                //myProcess.Arguments = "/c chcp 65001 > nul && cmd /c \"" + PHPRuntimePath + "\" \"" + path + "\" " + var;
-                //myProcess.Arguments = "/c " & Commands
-                //myProcess.StartInfo.StandardOutputEncoding = Encoding.UTF8;
                 myProcess.Start();
                 myProcess.WaitForExit(60 * 1000);
                 System.IO.StreamReader myStreamReader = myProcess.StandardOutput;
@@ -1660,8 +1615,6 @@ namespace CMWTAT_DIGITAL
         /// （CMWTAT_DIGITAL.LibSofwareLicenseManager.SofwareLicenseManager），
         /// 不再依赖系统的 VBScript 宿主，也不再需要 slmgr.vbs 文件。
         /// </summary>
-        /// <param name="var">slmgr 参数，例如 "-upk"、"-ipk XXXXX-..."。</param>
-        /// <returns>已 Trim 的输出；执行失败时返回 "Error"。</returns>
         public static string RunSlmgr(string var = "")
         {
             ConsoleLog("Slmgr " + var);
@@ -1691,8 +1644,6 @@ namespace CMWTAT_DIGITAL
                 myProcess.StartInfo.RedirectStandardOutput = true;
                 myProcess.StartInfo.CreateNoWindow = true;
                 myProcess.StartInfo.Arguments = "/c wmic os get OperatingSystemSKU";
-                //myProcess.Arguments = "/c chcp 65001 > nul && cmd /c \"" + PHPRuntimePath + "\" \"" + path + "\" " + var;
-                //myProcess.Arguments = "/c " & Commands
                 myProcess.StartInfo.StandardOutputEncoding = Encoding.UTF8;
                 myProcess.Start();
                 myProcess.WaitForExit(60 * 1000);
@@ -1709,12 +1660,6 @@ namespace CMWTAT_DIGITAL
             }
         }
 
-        private void Donate_Button_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-        {
-            OpenDonatePage();
-            args.Cancel = true;
-        }
-
         /// <summary>
         /// 标题栏捐赠按钮：和对话框里的“捐赠”按钮走同一套逻辑。
         /// </summary>
@@ -1728,7 +1673,19 @@ namespace CMWTAT_DIGITAL
         /// </summary>
         private static void OpenDonatePage()
         {
-            System.Diagnostics.Process.Start("https://cmwtat.cloudmoe.com/donate"); // 打开捐赠页
+            OpenUrl(AppConfig.DonateUrl); // 打开捐赠页
+        }
+
+        private static void OpenUrl(string url)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(url)) System.Diagnostics.Process.Start(url);
+            }
+            catch (Exception e)
+            {
+                ConsoleLog("OpenUrl failed: " + e.Message);
+            }
         }
 
         string last_key = "";
@@ -1737,11 +1694,9 @@ namespace CMWTAT_DIGITAL
         {
             if (SystemEditionTextInput.Text != last_key)
             {
-                int selectlen = SystemEditionTextInput.SelectionStart;
                 string temp = SystemEditionTextInput.Text;
                 temp = Regex.Replace(temp, @"[^a-zA-Z0-9]+", "");//XAML禁用输入法，并替换可能粘贴进的意外字符
                 temp = Regex.Replace(temp, @"([a-zA-Z0-9]{5}(?!$))", "$1-");
-                //temp = string.Join("-", Regex.Matches(temp, @".....").Cast<Match>().ToList());
                 SystemEditionTextInput.Text = temp.ToUpper();
                 last_key = SystemEditionTextInput.Text;
                 SystemEditionTextInput.SelectionStart = SystemEditionTextInput.Text.Length;
@@ -1786,29 +1741,25 @@ namespace CMWTAT_DIGITAL
         private void A_RadioButton_Checked(object sender, RoutedEventArgs e)
         {
             SystemEditionTextLabel.Visibility = Visibility.Visible;      // “选择目标 SKU”
-            SystemEditionTextInputLabel.Visibility = Visibility.Hidden;
+            SystemEditionTextInputLabel.Visibility = Visibility.Collapsed;
             SystemEditionText.Visibility = Visibility.Visible;
-            SystemEditionTextInput.Visibility = Visibility.Hidden;
+            SystemEditionTextInput.Visibility = Visibility.Collapsed;
             is_auto = true;
             UpdateInputMatch(); // 更新按钮启用状态
         }
 
         private void M_RadioButton_Checked(object sender, RoutedEventArgs e)
         {
-            SystemEditionTextLabel.Visibility = Visibility.Hidden;
+            SystemEditionTextLabel.Visibility = Visibility.Collapsed;
             SystemEditionTextInputLabel.Visibility = Visibility.Visible; // “输入目标 SKU 序列号”
-            SystemEditionText.Visibility = Visibility.Hidden;
+            SystemEditionText.Visibility = Visibility.Collapsed;
             SystemEditionTextInput.Visibility = Visibility.Visible;
             is_auto = false;
             UpdateInputMatch(); // 更新按钮启用状态
         }
 
         /// <summary>
-        /// 取托盘图标。
-        /// CMWTAT.ico 原本在 exe 里存了三份：Win32 图标资源（资源管理器要用，去不掉）、
-        /// &lt;Resource&gt; 一份（MainWindow 的 Icon="CMWTAT.ico" 在用）、
-        /// Properties.Resources 又一份（托盘图标在用）。后两份内容完全一样，
-        /// 所以这里直接读 &lt;Resource&gt; 那份，把 resx 里的重复副本删掉，省约 180 KB。
+        /// 取托盘图标（直接读 &lt;Resource&gt; 里的 CMWTAT.ico）。
         /// </summary>
         private static System.Drawing.Icon LoadAppIcon()
         {
@@ -1817,153 +1768,8 @@ namespace CMWTAT_DIGITAL
 
             using (Stream s = info.Stream)
             {
-                return new System.Drawing.Icon(s); // 和 resx 里那份一样是完整多尺寸图标，交给 NotifyIcon 自己挑
+                return new System.Drawing.Icon(s);
             }
-        }
-
-        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            DelectTempFile();
-            notifyIcon.Visible = false;
-        }
-
-        private void UpdateBtn_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-        {
-            System.Diagnostics.Process.Start("https://cmwtat.cloudmoe.com"); // 打开官网
-            args.Cancel = true;
-        }
-
-        private void Window_Activated(object sender, EventArgs e)
-        {
-            CheckWindowsTheme();
-            ApplyTheme(); // 应用颜色（保持用户选择的主题模式）
-        }
-
-        private async void Window_Loaded(object sender, RoutedEventArgs e)
-        {
-            CheckWindowsTheme();
-
-            ConsoleLog("Windows Theme Mode is: " + WindowsTheme);
-
-            GetEdition(); // 获取程序版本
-
-            //autoact = App.autoact;
-            //hiderun = App.hiderun;
-            //expact = App.expact;
-            //log2file = App.log2file;
-            //showhelp = App.showhelp;
-
-            //MessageBox.Show("A:" + autoact.ToString() + ";H:" + hiderun.ToString());
-
-            ApplyTheme();
-
-            string LangName = currentCultureInfo.Name;
-            //根据本地语言来进行本地化
-            LangName = LangName.Substring(0, LangName.IndexOf("-"));
-            //LangName = "ja"; // 如需测试语言，请取消注释此行
-            LoadLang(LangName);
-
-            this.titlebarVersion.Text = "V" + ProductVersion;
-
-            //System.Windows.MessageBox.Show((string)this.Resources["HelpText"]);
-
-            if (App.showhelp == true)
-            {
-                await DialogHelp.ShowAsync(this); // 等待用户关闭帮助后再继续
-            }
-
-            notifyIcon = new NotifyIcon
-            {
-                Text = (string)this.Resources["notifyIconTitle"], //托盘图标标题
-                Icon = LoadAppIcon()
-            }; // 先初始化托盘图标，以方便语言缺省时提示
-
-            if ((App.hiderun == true && App.autoact == true) || NotSupportLang == true)
-            {
-
-                //notifyIcon.BalloonTipText = "The app has been minimised. Click the tray icon to show.";
-                //notifyIcon.BalloonTipTitle = "The App";
-
-                //notifyIcon.Icon = new System.Drawing.Icon("TheAppIcon.ico");
-
-                //notifyIcon.Click += new EventHandler(notifyIcon_Click);
-
-                notifyIcon.Visible = true;
-
-                //打开菜单项
-                //System.Windows.Forms.MenuItem open = new System.Windows.Forms.MenuItem("Open");
-                //open.Click += new EventHandler((o, e) =>
-                //{
-                //    this.Show();
-                //});
-
-                //退出菜单项
-                System.Windows.Forms.MenuItem exit = new System.Windows.Forms.MenuItem("Exit");
-                exit.Click += new EventHandler(Exit_Button_Click);
-
-                //关联托盘控件
-                //System.Windows.Forms.MenuItem[] childen = new System.Windows.Forms.MenuItem[] { open, exit };
-
-                System.Windows.Forms.MenuItem[] childen = new System.Windows.Forms.MenuItem[] { exit };
-
-                notifyIcon.ContextMenu = new System.Windows.Forms.ContextMenu(childen);
-
-                //this.notifyIcon.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler((o, e) =>
-                //{
-                //    if (e.Button == MouseButtons.Left) this.Show();
-                //});
-            }
-
-            if (NotSupportLang == true)
-            {
-                int tipShowMilliseconds = 0;
-                string tipTitle = (string)this.Resources["notifyIconTitle"];
-                string tipContent = "The language pack \"" + LangName + "\" was not found, language has been automatically switched to English. You can submit this language on GitHub."; // 提示不支持语言提示
-                ToolTipIcon tipType = ToolTipIcon.None;
-                notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
-            }
-
-            if (App.hiderun == true && App.autoact == true)
-            {
-                this.Hide();
-
-                int tipShowMilliseconds = 0;
-                string tipTitle = (string)this.Resources["notifyIconTitle"]; //通知气泡标题
-                string tipContent = (string)this.Resources["Running"]; //提示正在运行
-                ToolTipIcon tipType = ToolTipIcon.None;
-                notifyIcon.ShowBalloonTip(tipShowMilliseconds, tipTitle, tipContent, tipType);
-
-                //notifyIcon.BalloonTipClicked += new EventHandler((o, e) =>
-                //{
-                //    //System.Windows.MessageBox.Show(System.Windows.Forms.Control.MouseButtons.ToString());
-                //    if (System.Windows.Forms.Control.MouseButtons == MouseButtons.None) //左键返回不是Right是None
-                //    {
-                //        System.Windows.MessageBox.Show("Hello");
-                //    };
-                //});
-            }
-
-            //初始化动态表单数据绑定
-            DataContext = new Domain.ViewModel();
-
-            OpenDialog(DialogWait);
-            try
-            {
-                RegistryKey pRegKey = Registry.LocalMachine;
-                pRegKey = pRegKey.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-                SystemEdition = pRegKey.GetValue("EditionID").ToString();
-            }
-            catch
-            {
-                SystemEdition = OSVersionInfo.Edition;
-            }
-
-            //SystemEditionText.Text = SystemEdition;
-            Thread loadthread = new Thread(LoadOSList);
-            loadthread.Start();
-
-            CheckWindowsCore();
-            CheckWindows24H2();
         }
     }
 }

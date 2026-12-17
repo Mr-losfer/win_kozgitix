@@ -1,0 +1,332 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!--
+    Version: 4.0.0.0
+    ئۇيغۇرچە (Uyghur) — RTL
+    -->
+
+    <!--String Dictionary-->
+    <sys:String x:Key="OK">
+        ماقۇل
+    </sys:String>
+    <sys:String x:Key="Cancel">
+        بىكار قىلىش
+    </sys:String>
+    <sys:String x:Key="Refuse">
+        رەت قىلىش
+    </sys:String>
+    <sys:String x:Key="DonateBtn">
+        ئىئانە قىلىش
+    </sys:String>
+    <sys:String x:Key="Exit">
+        چىقىش
+    </sys:String>
+    <sys:String x:Key="UpdateNow">
+        ھازىر يېڭىلاش
+    </sys:String>
+    <sys:String x:Key="Ignore">
+        كۆزگە ئالماسلىق
+    </sys:String>
+    <sys:String x:Key="TitleName">
+        ‎CloudMoe Windows 10+‎ رەقەملىك ئاكتىپلاش قورالى
+    </sys:String>
+    <sys:String x:Key="UpdateTitle">
+        يېڭى نەشرى چىقتى!
+    </sys:String>
+    <sys:String x:Key="UpgradeFullVersionWindowsTitle">
+        Windows نىڭ تولۇق نەشرىسىگە كۆتۈرۈش
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateTitle">
+        قايتا قوزغىتىشسىز ياماق ھوقۇقىنى باشقۇرۇش
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateEnableBtn">
+        ھوقۇقنى ئېچىش
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateRestoreBtn">
+        سۈكۈتتىكىگە قايتۇرۇش
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateStatus">
+        نۆۋەتتىكى ھالەت: {0}
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateStatusEnabled">
+        ھوقۇق ئېچىلدى
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateStatusDefault">
+        مۇشتەرىلىك بويىچە (سۈكۈتتىكى)
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateFailed">
+        مەشغۇلات مەغلۇپ بولدى، پروگراممىنى سان باشقۇرغۇچى سالاھىيىتى بىلەن قوزغىتىڭ.
+    </sys:String>
+    <sys:String x:Key="CurrentVersion">
+        نۆۋەتتىكى نەشرى
+    </sys:String>
+    <sys:String x:Key="LatestVersion">
+        ئەڭ يېڭى نەشرى
+    </sys:String>
+    <sys:String x:Key="Select_target_SKU">
+        نىشان SKU نى تاللاڭ (سۈكۈتتىكى: نۆۋەتتىكى SKU)
+    </sys:String>
+    <sys:String x:Key="Input_target_SKU">
+        نىشان SKU ئاچقۇچ نومۇرىنى كىرگۈزۈڭ
+    </sys:String>
+    <sys:String x:Key="Auto_Mode">
+        ئاپتوماتىك
+    </sys:String>
+    <sys:String x:Key="Manual_Mode">
+        قولدا
+    </sys:String>
+    <sys:String x:Key="Activate_Button">
+        ئاكتىپلاش
+    </sys:String>
+    <sys:String x:Key="Convert_versions">
+        نەشرىنى ئالماشتۇرۇش (ئاچقۇچ ئورنىتىش، ئاكتىپلىماسلىق)
+    </sys:String>
+    <sys:String x:Key="Upgrade_full_version">
+        Windows نىڭ تولۇق نەشرىسىگە كۆتۈرۈش
+    </sys:String>
+    <sys:String x:Key="Rebootless_update_management">
+        قايتا قوزغىتىشسىز ياماق ھوقۇقىنى باشقۇرۇش
+    </sys:String>
+    <sys:String x:Key="test">
+        سىناق تېكىستى
+    </sys:String>
+    <sys:String x:Key="Loading">
+        يۈكلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="Activating">
+        ئاكتىپلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="Complete">
+        تاماملاندى
+    </sys:String>
+    <sys:String x:Key="notifyIconTitle">
+        ‎CloudMoe Windows 10+‎ ئاكتىپلاش قورالى V2
+    </sys:String>
+    <sys:String x:Key="Running">
+        مەشغۇلاتتا.
+    </sys:String>
+    <sys:String x:Key="Experimental">
+        سىناق خاراكتېرلىك
+    </sys:String>
+    <sys:String x:Key="Attention">
+        دىققەت
+    </sys:String>
+    <sys:String x:Key="System_Edition">
+        سىستېما نەشرى
+    </sys:String>
+    <sys:String x:Key="May_be_not_be_supported">
+        قوللايدىغان تىزىملىكتىن مەشغۇلات سىستېمىڭىزنىڭ نەشرىنى تونۇيالمىدۇق، قوللىنىلماسلىقى مۇمكىن.
+    </sys:String>
+    <sys:String x:Key="Only_find_experimental">
+        پەقەت ماس كېلىدىغان سىناق خاراكتېرلىك تاللانمىنى تاپتۇق، ئاكتىپلىنىش ئېھتىماللىقى ئىنتايىن تۆۋەن.
+    </sys:String>
+    <sys:String x:Key="notify_May_be_not_be_supported_try">
+        سىستېما نەشرىڭىز قوللىنىلماسلىقى مۇمكىن، پروگرامما چىقىدۇ. --expact ياكى -e پارامېتىرى بىلەن قوزغىتىپ سىناپ بېقىڭ.
+    </sys:String>
+    <sys:String x:Key="notify_May_be_not_be_supported_exit">
+        سىستېما نەشرىڭىز قوللىنىلماسلىقى مۇمكىن، پروگرامما چىقىدۇ.
+    </sys:String>
+    <sys:String x:Key="notify_Disconnect_to_server_exit">
+        مۇلازىمېتىرغا ئۇلانالمىدى، تورنى تەكشۈرۈپ كېيىن قايتا سىناڭ، پروگرامما چىقىدۇ.
+    </sys:String>
+    <sys:String x:Key="Disconnect_to_server_exit">
+        مۇلازىمېتىرغا ئۇلانالمىدى، تورنى تەكشۈرۈپ كېيىن قايتا سىناڭ، پروگرامما چىقىدۇ.
+    </sys:String>
+    <sys:String x:Key="RunInstall_Converting">
+        ئالماشتۇرۇلۇۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Activating">
+        ئاكتىپلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunInstall_Getting_Key">
+        تور ئارقىلىق ئاچقۇچ ئېلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_Key">
+        تور ئارقىلىق ئاچقۇچ ئېلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunInstall_Uninstalling_old_Key">
+        كونا ئاچقۇچ ئۆچۈرۈلۈۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Uninstalling_old_Key">
+        كونا ئاچقۇچ ئۆچۈرۈلۈۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Uninstalling_old_Key_Exp">
+        كونا ئاچقۇچ ئۆچۈرۈلۈۋاتىدۇ (سىناق)
+    </sys:String>
+    <sys:String x:Key="RunInstall_Installing_Key">
+        ئاچقۇچ ئورنىتىلىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Installing_Key">
+        ئاچقۇچ ئورنىتىلىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_edition_code_Exp">
+        نەشرى كودى ئېلىنىۋاتىدۇ (سىناق)
+    </sys:String>
+    <sys:String x:Key="RunAct_Prepare_for_the_next_step_Exp">
+        كېيىنكى قەدەمگە تەييارلىق قىلىنىۋاتىدۇ (سىناق)
+    </sys:String>
+    <sys:String x:Key="RunAct_Writing_old_OS">
+        كونا سىستېما ئالامىتى يېزىلىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_free_upgrade_permissions">
+        ھەقسىز يۈكسەلدۈرۈش ھوقۇقى ئېلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Cleaning_changes">
+        ئۆزگەرتىشلەر تازىلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunAct_Getting_digital_license">
+        رەقەملىك ئىجازەتنامە ئېلىنىۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="RunUpgradeFullVersion_Upgrading">
+        يۈكسەلدۈرۈلۈۋاتىدۇ
+    </sys:String>
+    <sys:String x:Key="CompleteTitle">
+        تاماملاندى
+    </sys:String>
+    <sys:String x:Key="ErrorTitle">
+        خاتالىق
+    </sys:String>
+    <sys:String x:Key="ErrorCode">
+        كود:
+    </sys:String>
+    <sys:String x:Key="SysMsg">
+        سىستېما قايتۇرغىنى:
+    </sys:String>
+    <sys:String x:Key="ThemeSwitchToolTip">
+        ئۇسلۇب ئالماشتۇرۇش (نۆۋەتتە: {0})
+    </sys:String>
+    <sys:String x:Key="ThemeMode_System">
+        سىستېمىغا ئەگىشىش
+    </sys:String>
+    <sys:String x:Key="ThemeMode_Dark">
+        قاراڭغۇ
+    </sys:String>
+    <sys:String x:Key="ThemeMode_Light">
+        يورۇق
+    </sys:String>
+    <sys:String x:Key="LanguageName">
+        ئۇيغۇرچە
+    </sys:String>
+    <sys:String x:Key="LangSwitchToolTip">
+        تىل
+    </sys:String>
+    <sys:String x:Key="DonateToolTip">
+        ئىئانە
+    </sys:String>
+    <sys:String x:Key="LanguageSelectTitle">
+        كۆرۈنمە يۈزى تىلىنى تاللاڭ
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        كېيىنچە باش بەتتىن خالىغان ۋاقىتتا ئالماشتۇرالايسىز
+    </sys:String>
+    <sys:String x:Key="Continue">
+        داۋاملاشتۇرۇش
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        سىكاننېرلاپ كىرىش
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        Losfer ھېساباتىڭىز بىلەن QR كودنى سىكاننېرلاپ كىرىڭ
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        Losfer ئەپى بىلەن QR كودنى سىكاننېرلاڭ
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        سىكاننېرلاندى، تېلېفونىڭىزدا كىرىشنى جەزملەشتۈرۈڭ
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        كىرىش رەت قىلىندى، QR كودنى يېڭىلاپ قايتا سىناڭ
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        QR كودنىڭ ۋاقتى ئۆتتى، يېڭىلاپ قايتا سىناڭ
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        تور خاتالىقى، تورنى تەكشۈرۈپ قايتا سىناڭ
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        كىرىش مۇۋەپپەقىيەتلىك
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        QR كودنى يېڭىلاش
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        QR كود ئېلىنىۋاتىدۇ…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        QR كود ئىناۋەتلىك ۋاقتى {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        ھېساباتتىن چىقىش
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        ھازىرقى ھېساباتتىن چىقىشنى جەزملەشتۈرەمسىز؟
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        يېڭىلانما چۈشۈرۈلۈۋاتىدۇ… {0}%
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        يېڭىلانمىنى چۈشۈرۈش مەغلۇپ بولدى، كېيىن قايتا سىناڭ.
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        يېڭىلانما ئورنىتىلىۋاتىدۇ…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        نۆۋەتتىكى پروگراممىنى ئالماشتۇرالمىدۇق، تۆۋەندىكى ئادرېستىن قولدا چۈشۈرۈۋېلىڭ:
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        ياردەم
+    </sys:String>
+
+    <!--
+        Attention:
+        DO NOT USE ANY Indentation in Preserve Mode, Please!
+    -->
+    <sys:String x:Key="UpgradeFullVersionWindowsText" xml:space="preserve">
+سىز ھازىر Windows نىڭ يادرو (Core) نەشرىنى ئىشلىتىۋاتىسىز، بۇ ئىقتىدار ئارقىلىق Windows نىڭ تولۇق نەشرىسىگە كۆتۈرەلەيسىز.&amp;#10;（مەشغۇلات ئىنكاس قايتۇرمىسا، نۆۋەتتىكى نەشرى يۈكسەلدۈرۈشنى قوللىماسلىقى ياكى يۈكسەلدۈرۈلۈۋاتقان بولۇشى مۇمكىن）&amp;#10;&amp;#10;ئەسكەرتىش:&amp;#10;بۇ مەشغۇلات قايتىمايدۇ، كۆتۈرۈش تاماملانغاندىن كېيىن يادرو نەشرىگە قايتالمۇشىڭىز مۇمكىن ئەمەس!&amp;#10;&amp;#10;يۈكسەلدۈرۈشنى داۋاملاشتۇرامسىز؟
+    </sys:String>
+    <sys:String x:Key="RebootlessUpdateText" xml:space="preserve">
+Windows قايتا قوزغىتىشسىز ياماق يېڭىلاش Windows مۇشتەرىلىك ئىجازەتنامىسى بار ئىشلەتكۈچىلەرگە مەخسۇس ھوقۇق.&amp;#10;&amp;#10;ئادەتتە Windows ھەر ئايلىق يېڭىلانمىسى مەشغۇلات سىستېمىسىنى قايتا قوزغىتىشنى تەلەپ قىلىدۇ.&amp;#10;قايتا قوزغىتىشسىز ياماق ئېچىلغاندىن كېيىن، Windows سىستېمىنى قايتا قوزغىتمىغىنىچە يېڭىلىيالايدۇ.&amp;#10;&amp;#10;تۆۋەندىكى ئەھۋاللار بۇنىڭ سىرتىدا:&amp;#10;ئاساسىي يېڭىلانما (ئادەتتە ھەر 3 ئايدا بىر قېتىم تارقىتىلىدۇ)&amp;#10;نۆۋەتتىكى Windows ئەڭ يېڭى ئاساسىي نەشرىدە ئەمەس&amp;#10;VBS (ۋىرتۇئاللاشتۇرۇشقا ئاساسلانغان بىخەتەرلىك) ئېتىلگەن&amp;#10;Windows Insider سىناق نەشرىسى ئىشلىتىلىۋاتىدۇ&amp;#10;CHPE ئىقتىدارى ئېتىلمىگەن ARM64 ئۈسكۈنىسى
+    </sys:String>
+    <sys:String x:Key="HelpText" xml:space="preserve">
+بۇ پروگرامما ئېندى بۇيرۇق سېتىرى ئارقىلىق قوزغىتىشنى قوللايدۇ!&amp;#10;&amp;#10;-a&amp;#9;--auto&amp;#9;&amp;#9;ئاپتوماتىك ئاكتىپلاش.&amp;#10;-h&amp;#9;--hide&amp;#9;&amp;#9;يوشۇرۇن ھالەتتە ئىجرا قىلىش (پەقەت -auto بىلەن).&amp;#10;-e&amp;#9;--expact&amp;#9;&amp;#9;سىناق خاراكتېرلىك ئاكتىپلاش.&amp;#10;-l&amp;#9;--log&amp;#9;&amp;#9;خاتىرىنى ھۆججەتكە يېزىش.&amp;#10;-?&amp;#9;--help&amp;#9;&amp;#9;بۇ ياردەم تىزىملىكىنى كۆرسىتىش.
+    </sys:String>
+    <sys:String x:Key="DonateTextConverted" xml:space="preserve">
+مۇبارەك بولسۇن! &amp;#10;&amp;#10;Windows مۇۋەپپەقىيەتلىك ئالماشتۇرۇلدى.
+    </sys:String>
+    <sys:String x:Key="DonateTextActivated" xml:space="preserve">
+مۇبارەك بولسۇن! &amp;#10;&amp;#10;Windows مۇۋەپپەقىيەتلىك ئاكتىپلاندى.
+    </sys:String>
+    <sys:String x:Key="UpdateText" xml:space="preserve">
+‎CloudMoe Windows 10+‎ رەقەملىك ئاكتىپلاش قورالىنىڭ يېڭى نەشرىسى چىقتى.&amp;#10;نورمال ئىشلىشى ئۈچۈن ئەڭ يېڭى نەشرىگە يېڭىلىنىڭ.
+    </sys:String>
+    <sys:String x:Key="UpdateMustText" xml:space="preserve">
+‎CloudMoe Windows 10+‎ رەقەملىك ئاكتىپلاش قورالىنىڭ يېڭى نەشرىسى چىقتى.&amp;#10;نەشرىڭىز بەك كونا بولغاچقا، نورمال ئىشلىشى ئۈچۈن چوقۇم ئەڭ يېڭى نەشرىگە يېڭىلىنىشىڭىز كېرەك.
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-0" xml:space="preserve">
+Windows نى ئاكتىپلاش ئۈچۈن توردىن ئاچقۇچ ئېلىش كېرەك :)
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-1" xml:space="preserve">
+كونا ئاچقۇچنى ئۆچۈرەلمىدۇق :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-1.1" xml:space="preserve">
+ئاچقۇچنى ئورناتالمىدۇق، نەشرىنى خاتا تاللىغان ياكى كىرگۈزگەن بولۇشىڭىز مۇمكىن :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-1.2" xml:space="preserve">
+نەشرى كودىنى ئالالمىدۇق :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-2" xml:space="preserve">
+ئاچقۇچنى ئورناتالمىدۇق، نەشرىنى خاتا تاللىغان ياكى كىرگۈزگەن بولۇشىڭىز مۇمكىن :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-3" xml:space="preserve">
+ۋاقىت ئاشتى، نەشرىنى خاتا تاللىغان ياكى كىرگۈزگەن بولۇشىڭىز مۇمكىن :(
+    </sys:String>
+    <sys:String x:Key="ErrorMsg-4" xml:space="preserve">
+ئاكتىپلاش مەغلۇپ بولدى. :( &amp;#10;ئېھتىماللىقى: &amp;#10;1. بۇ نەشرىدىكى Windows رەقەملىك ئىجازەتنامە ئاكتىپلاشنى قوللىمايدۇ. &amp;#10;2. Microsoft Windows ئاكتىپلاش مۇلازىمېتىرىغا ئۇلانالمىدى. &amp;#10;3. باشقا نامەلۇم مەسىلىلەر. &amp;#10;&amp;#10;بىر مىنۇت ساقلاپ ياكى كېيىن قايتا سىناپ بېقىڭ. &amp;#10;
+    </sys:String>
+    <sys:String x:Key="Only_find_ltok" xml:space="preserve">
+پەقەت بۇ سىستېما نەشرىگە ماس كېلىدىغان ئۇزۇن مۇددەتلىك تورسىز KMS تاللانمىسىنى تاپتۇق.&amp;#10;بۇ سىستېمىنى قايتا قاچىلىغاندىن كېيىن ئاپتوماتىك ئاكتىپلانمايدىغانلىقىنى بىلدۈرىدۇ.&amp;#10;ئەنسىرىمەڭ، بۇ ئەنئەنىۋى KMS ئۇسۇلىدىن پەرقلىنىدۇ (تورسىز مۇھىتتا 180 كۈن ئاكتىپلىق ھالەتتە تۇرالايدۇ).&amp;#10;ئۇزۇن مۇددەتلىك تورسىز KMS (ئالدى نۇمۇرى Offline-KMS) تورسىزمۇ 2038-يىلغىچە ئاكتىپلىق ھالەتتە تۇرالايدۇ!
+    </sys:String>
+    <sys:String x:Key="DonateTextWillActivated" xml:space="preserve">
+مۇبارەك بولسۇن! &amp;#10;&amp;#10;Windows ئاكتىپلاشقا تەييار بولدى.&amp;#10;ئەمما Windows Microsoft ئاكتىپلاش مۇلازىمېتىرىغا ئۇلانالمىغان تېرى.&amp;#10;كېيىنكى قېتىم مۇلازىمېتىرغا ئۇلانغاندا سىستېما ئاپتوماتىك ئاكتىپلىنىدۇ.
+    </sys:String>
+</ResourceDictionary>

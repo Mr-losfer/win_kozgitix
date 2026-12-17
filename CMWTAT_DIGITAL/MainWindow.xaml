@@ -4,254 +4,367 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:domain="clr-namespace:CMWTAT_DIGITAL.Domain"
-        xmlns:local="clr-namespace:CMWTAT_DIGITAL"
-        xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+        xmlns:controls="clr-namespace:CMWTAT_DIGITAL.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d"
-        Title="{DynamicResource TitleName}" Height="540" Width="600"
+        Title="{DynamicResource TitleName}" Height="604" Width="620"
         ResizeMode="CanMinimize"
-        ui:WindowHelper.UseModernWindowStyle="True"
-        ui:WindowHelper.SystemBackdropType="Mica"
-        ui:TitleBar.ExtendViewIntoTitleBar="True"
-        ui:TitleBar.Height="48"
-        ui:TitleBar.MaximizeButtonAvailability="Collapsed"
-        TextElement.Foreground="{DynamicResource {x:Static ui:ThemeKeys.TextFillColorPrimaryBrushKey}}"
+        WindowStyle="None"
+        Background="{DynamicResource BgBrush}"
+        TextElement.Foreground="{DynamicResource TextPrimaryBrush}"
+        TextElement.FontFamily="{DynamicResource UiFontFamily}"
         TextElement.FontWeight="Regular"
         TextElement.FontSize="14"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
-        Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
-        d:Background="Gray"
-        d:DataContext="{d:DesignInstance domain:ViewModel, d:IsDesignTimeCreatable=False}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
         Icon="CMWTAT.ico"
         Closing="Window_Closing"
         Activated="Window_Activated"
         WindowStartupLocation="CenterScreen"
-        Loaded="Window_Loaded"
-        >
-    <Grid>
-        <Grid>
+        Loaded="Window_Loaded">
+
+    <!-- 无边框窗口：顶部 48px 作为标题栏拖动区域，顶部边缘不绘制任何阴影 -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border x:Name="RootLayout" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+        <Grid x:Name="RootGrid">
             <Grid.RowDefinitions>
                 <RowDefinition Height="48" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- 标题栏 -->
-            <Grid>
+            <!-- ======================= 顶部窗口栏（所有页面共用） ======================= -->
+            <Grid x:Name="WindowBar" Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="96" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="20,0,0,0" Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image x:Name="TitleBarIcon" Width="20" Height="20" VerticalAlignment="Center"
-                        RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <StackPanel Margin="16,0,0,0" Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Opacity" Value="1"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
-                                        <Setter Property="Opacity" Value="0.5"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=Title}"
-                           VerticalAlignment="Bottom"
-                           Margin="0,0,8,0"
-                           FontSize="11"/>
-                        <TextBlock x:Name="titlebarVersion" Text="Preview"
-                           VerticalAlignment="Bottom"
-                           Margin="0,0,8,0"
-                           FontSize="9"
-                           Opacity="0.5" />
-                    </StackPanel>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Opacity" Value="1"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
-                                    <Setter Property="Opacity" Value="0.5"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <Button x:Name="donateSwitchBtn" VerticalAlignment="Stretch" Padding="0" Width="32" Margin="4,8"
-                        WindowChrome.IsHitTestVisibleInChrome="True"
-                        ToolTip="{DynamicResource DonateToolTip}"
-                        Click="donateSwitchBtn_Click">
-                        <ui:FontIcon FontSize="14" Icon="{x:Static ui:SegoeFluentIcons.Heart}" />
+
+                <!-- 品牌区：图标 | 标题 | 版本号（用固定间隔列，RTL 下也能正确镜像） -->
+                <Grid Grid.Column="0" VerticalAlignment="Center" Margin="18,0,18,0" HorizontalAlignment="Left">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Image x:Name="TitleBarIcon" Grid.Column="0" Width="20" Height="20" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Grid.Column="2" Text="{DynamicResource TitleName}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="330" />
+                    <Border Grid.Column="4" Background="{DynamicResource SubtleBrush}" CornerRadius="6" Padding="6,2" VerticalAlignment="Center">
+                        <TextBlock x:Name="titlebarVersion" Text="V4.0.0.0" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Border>
+                </Grid>
+
+                <!-- 最小化 / 关闭 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <Button x:Name="MinimizeBtn" Style="{StaticResource CaptionButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="MinimizeBtn_Click" Margin="0,0,2,0">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE921;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Button>
-                    <!-- 语言切换：菜单项由 BuildLangMenu() 动态生成（枚举编译进来的 Lang\*.xaml），
-                         这里只放一个空的 MenuFlyout 占位。
-                         ui:FlyoutService.Flyout 会自己给按钮挂 Click 并调 flyout.ShowAt(button)
-                         （FlyoutOpeningMode 默认就是 Click），所以这个按钮不需要写 Click 处理器。
-                         Placement 的默认值是 Top，按钮贴着窗口右上角，必须显式改成 BottomEdgeAlignedRight，
-                         否则菜单会往上弹到窗口外面去。 -->
-                    <Button x:Name="langSwitchBtn" VerticalAlignment="Stretch" Padding="0" Width="32" Margin="4,8"
-                        WindowChrome.IsHitTestVisibleInChrome="True"
-                        ToolTip="{DynamicResource LangSwitchToolTip}">
-                        <ui:FlyoutService.Flyout>
-                            <ui:MenuFlyout x:Name="langMenuFlyout" Placement="BottomEdgeAlignedRight" />
-                        </ui:FlyoutService.Flyout>
-                        <ui:FontIcon FontSize="14" Icon="{x:Static ui:SegoeFluentIcons.LocaleLanguage}" />
-                    </Button>
-                    <Button x:Name="themeSwitchBtn" VerticalAlignment="Stretch" Padding="0" Width="32" Margin="4,8"
-                        WindowChrome.IsHitTestVisibleInChrome="True"
-                        Click="themeSwitchBtn_Click">
-                        <ui:FontIcon x:Name="themeSwitchIcon" FontSize="14" Icon="{x:Static ui:SegoeFluentIcons.System}" />
+                    <Button x:Name="CloseBtn" Style="{StaticResource CaptionButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="CloseBtn_Click">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Button>
                 </StackPanel>
             </Grid>
 
-            <!-- 内容区域 -->
-            <Border Grid.Row="1" ClipToBounds="True"
-                CornerRadius="8, 8, 0, 0" Background="{DynamicResource {x:Static ui:ThemeKeys.LayerFillColorDefaultBrushKey}}" 
-                BorderBrush="{DynamicResource {x:Static ui:ThemeKeys.CardStrokeColorDefaultBrushKey}}" BorderThickness="0,1,0,0">
-                <Grid VerticalAlignment="Stretch">
-                    <Grid Margin="30,20,30,20" VerticalAlignment="Center">
-                        <StackPanel>
-                            <ui:SettingsCard ContentAlignment="Left" Padding="30,20" Margin="0">
-                                <ui:SettingsCard.Content>
-                                    <StackPanel>
-                                        <Grid Margin="0,10,0,20">
-                                            <TextBlock x:Name="SystemEditionTextLabel" TextWrapping="Wrap" Text="{DynamicResource Select_target_SKU}" />
-                                            <TextBlock x:Name="SystemEditionTextInputLabel" TextWrapping="Wrap" Text="{DynamicResource Input_target_SKU}" Visibility="Hidden" />
-                                        </Grid>
-                                        <Grid>
-                                            <ComboBox x:Name="SystemEditionText" DisplayMemberPath="DisplayOS" HorizontalAlignment="Stretch" VerticalAlignment="Center" Visibility="Visible"/>
-                                            <TextBox x:Name="SystemEditionTextInput" ui:ControlHelper.PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" MaxLength="29" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" input:InputMethod.IsInputMethodEnabled="False" VerticalAlignment="Center" Visibility="Hidden" TextChanged="SystemEditionTextInput_TextChanged">
-                                                <TextBox.Text>
-                                                    <Binding Path="SN" UpdateSourceTrigger="PropertyChanged">
-                                                        <Binding.ValidationRules>
-                                                            <domain:IsSN ValidatesOnTargetUpdated="True"/>
-                                                        </Binding.ValidationRules>
-                                                    </Binding>
-                                                </TextBox.Text>
-                                            </TextBox>
-                                        </Grid>
-                                        <Grid Margin="0,20,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <RadioButton x:Name="AutoRadio" Grid.Column="0" Content="{DynamicResource Auto_Mode}" IsChecked="True" Checked="A_RadioButton_Checked"/>
-                                            <RadioButton x:Name="ManualRadio" Grid.Column="2" Content="{DynamicResource Manual_Mode}" Checked="M_RadioButton_Checked"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </ui:SettingsCard.Content>
-                            </ui:SettingsCard>
-                            <Button x:Name="actbtn" Click="Activate_Button_Click" Content="{DynamicResource Activate_Button}" Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}" HorizontalAlignment="Stretch" Margin="0,20,0,0" Height="45" />
-                            <Button x:Name="installbtn" Click="installbtn_Click" Content="{DynamicResource Convert_versions}" HorizontalAlignment="Stretch" Margin="0,20,0,0" Height="45"/>
-                            <Button x:Name="upgradefullbtn" Click="upgradefullbtn_Click" Content="{DynamicResource Upgrade_full_version}" HorizontalAlignment="Stretch" Margin="0,20,0,0" Height="45"/>
-                            <Button x:Name="rebootlessupdatebtn" Click="rebootlessupdatebtn_Click" Content="{DynamicResource Rebootless_update_management}" HorizontalAlignment="Stretch" Margin="0,20,0,0" Height="45"/>
+            <!-- ======================= 页面容器 ======================= -->
+            <Grid Grid.Row="1">
+
+                <!-- ============ ① 首次运行：语言选择页（默认维吾尔语） ============ -->
+                <Grid x:Name="LanguageView" Visibility="Collapsed">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="452" Margin="0,0,0,18">
+
+                        <!-- 品牌标：蓝色圆角方块 + 白色闪电 -->
+                        <Border Width="52" Height="52" CornerRadius="15" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Center">
+                            <Viewbox Width="24" Height="24">
+                                <Path Data="M13.2,1.5 L4.4,13.4 H10.4 L9.2,22.5 L19.6,10.2 H13 Z" Fill="{DynamicResource OnAccentBrush}" />
+                            </Viewbox>
+                        </Border>
+
+                        <TextBlock Text="{DynamicResource LanguageSelectTitle}" FontSize="23" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,20,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource LanguageSelectSubtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                        <!-- 2 x 2 语言卡片 -->
+                        <UniformGrid Rows="2" Columns="2" Margin="-7,17,-7,0">
+                            <RadioButton x:Name="LangRadioUg" GroupName="OnboardingLang" Tag="ug" Style="{StaticResource LanguageCardRadio}" Checked="LangRadio_Checked" Margin="7">
+                                <TextBlock Text="ئۇيغۇرچە" FontSize="19" FontWeight="SemiBold" FlowDirection="RightToLeft" HorizontalAlignment="Center" />
+                            </RadioButton>
+                            <RadioButton x:Name="LangRadioKk" GroupName="OnboardingLang" Tag="kk" Style="{StaticResource LanguageCardRadio}" Checked="LangRadio_Checked" Margin="7">
+                                <TextBlock Text="قازاقشا" FontSize="19" FontWeight="SemiBold" FlowDirection="RightToLeft" HorizontalAlignment="Center" />
+                            </RadioButton>
+                            <RadioButton x:Name="LangRadioZh" GroupName="OnboardingLang" Tag="zh" Style="{StaticResource LanguageCardRadio}" Checked="LangRadio_Checked" Margin="7">
+                                <TextBlock Text="中文" FontSize="19" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Center" />
+                            </RadioButton>
+                            <RadioButton x:Name="LangRadioEn" GroupName="OnboardingLang" Tag="en" Style="{StaticResource LanguageCardRadio}" Checked="LangRadio_Checked" Margin="7">
+                                <TextBlock Text="English" FontSize="19" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Center" />
+                            </RadioButton>
+                        </UniformGrid>
+
+                        <Button x:Name="LanguageContinueBtn" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Continue}" Width="200" Height="46" Margin="0,26,0,0" HorizontalAlignment="Center" Click="LanguageContinue_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- ============ ② Losfer 扫码登录页 ============ -->
+                <Grid x:Name="LoginView" Visibility="Collapsed">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="380" Margin="0,0,0,14">
+
+                        <Border Width="52" Height="52" CornerRadius="15" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Center">
+                            <Viewbox Width="24" Height="24">
+                                <Path Data="M13.2,1.5 L4.4,13.4 H10.4 L9.2,22.5 L19.6,10.2 H13 Z" Fill="{DynamicResource OnAccentBrush}" />
+                            </Viewbox>
+                        </Border>
+
+                        <TextBlock Text="{DynamicResource LoginTitle}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,18,0,0" />
+                        <TextBlock Text="{DynamicResource LoginSubtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                        <!-- 二维码卡片：1px 描边，无阴影 -->
+                        <Border Width="232" Height="232" CornerRadius="20" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,22,0,0" HorizontalAlignment="Center">
+                            <Grid Margin="15">
+                                <Image x:Name="LoginQrImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" Visibility="Collapsed" />
+                                <StackPanel x:Name="LoginQrPlaceholder" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <controls:Spinner x:Name="LoginQrSpinner" Width="30" Height="30" HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="LoginQrPlaceholderText" Text="{DynamicResource LoginLoading}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="170" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 状态：圆点 | 文字 -->
+                        <Grid HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="LoginStatusDot" Grid.Column="0" Width="8" Height="8" Fill="{DynamicResource BorderStrongBrush}" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LoginStatusText" Grid.Column="2" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                        </Grid>
+                        <TextBlock x:Name="LoginQrValidityText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+
+                        <Button x:Name="LoginRefreshBtn" Style="{StaticResource OutlineButton}" HorizontalAlignment="Center" Margin="0,12,0,0" Height="38" Padding="16,0" Click="LoginRefreshBtn_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{DynamicResource LoginRefresh}" FontSize="12.5" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ============ ③ 主界面 ============ -->
+                <Grid x:Name="MainView" Visibility="Collapsed" Margin="24,0,24,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 工具条：系统信息标签 | 语言切换 / 主题 / 捐赠 -->
+                    <Grid Grid.Row="0" Height="34">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{DynamicResource SubtleBrush}" CornerRadius="8" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Left">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="7" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Grid.Column="0" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SystemChipText" Grid.Column="2" Text="Windows" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- 首页语言切换选项 -->
+                            <Button x:Name="MainLangBtn" Style="{StaticResource LangPillButton}" Click="MainLangBtn_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="7" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="6" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" FontFamily="Segoe MDL2 Assets" Text="&#xE774;" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{DynamicResource LanguageName}" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="8" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button x:Name="themeSwitchBtn" Style="{StaticResource IconButton}" Margin="2,0" Click="themeSwitchBtn_Click" ToolTip="{DynamicResource ThemeSwitchToolTip}">
+                                <TextBlock x:Name="themeSwitchIcon" FontFamily="Segoe MDL2 Assets" Text="&#xE770;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Button>
+                            <Button x:Name="donateSwitchBtn" Style="{StaticResource IconButton}" Margin="2,0" Click="donateSwitchBtn_Click" ToolTip="{DynamicResource DonateToolTip}">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEB51;" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </Button>
                         </StackPanel>
                     </Grid>
-                    <!-- 对话框：使用框架自带的 ContentDialog，同一时间只能显示一个 -->
-                    <ui:ContentDialog x:Name="DialogWait" d:Visibility="Collapsed">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="24" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <ui:ProgressRing Grid.Row="1" IsActive="True" HorizontalAlignment="Center" VerticalAlignment="Top" Width="48" Height="48" />
-                            <TextBlock Grid.Row="3" Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" HorizontalAlignment="Center" VerticalAlignment="Bottom" TextWrapping="Wrap" Text="{DynamicResource Loading}" />
-                        </Grid>
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogActProg" d:Visibility="Collapsed">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="24" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <ui:ProgressRing Grid.Row="1" IsActive="True" HorizontalAlignment="Center" VerticalAlignment="Top" Width="48" Height="48" />
-                            <TextBlock Grid.Row="3" Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" x:Name="activatingtext" HorizontalAlignment="Center" VerticalAlignment="Bottom" TextWrapping="Wrap" Text="{DynamicResource Activating}" />
-                        </Grid>
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogWithCancel"
-                        d:Visibility="Collapsed"
-                        CloseButtonText="{DynamicResource Cancel}">
+
+                    <!-- 目标 SKU 卡片 -->
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18,15,18,16" Margin="0,10,0,0">
                         <StackPanel>
-                            <ui:ProgressRing IsActive="True" HorizontalAlignment="Center" VerticalAlignment="Top" Width="32" Height="32" />
-                            <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" Margin="0,16,0,0" HorizontalAlignment="Center" VerticalAlignment="Bottom" TextWrapping="Wrap" Text="{DynamicResource Loading}" />
+                            <TextBlock x:Name="SystemEditionTextLabel" Text="{DynamicResource Select_target_SKU}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,0" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SystemEditionTextInputLabel" Text="{DynamicResource Input_target_SKU}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Visibility="Collapsed" Margin="2,0,0,0" TextWrapping="Wrap" />
+
+                            <ComboBox x:Name="SystemEditionText" Style="{StaticResource CleanComboBox}" DisplayMemberPath="DisplayOS" Margin="0,7,0,0" />
+                            <TextBox x:Name="SystemEditionTextInput" Style="{StaticResource CleanTextBox}" Tag="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" MaxLength="29" Visibility="Collapsed" Margin="0,7,0,0"
+                                     xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore"
+                                     input:InputMethod.IsInputMethodEnabled="False"
+                                     TextChanged="SystemEditionTextInput_TextChanged">
+                                <TextBox.Text>
+                                    <Binding Path="SN" UpdateSourceTrigger="PropertyChanged">
+                                        <Binding.ValidationRules>
+                                            <domain:IsSN ValidatesOnTargetUpdated="True" />
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
+
+                            <!-- 自动模式 / 手动模式 分段选择 -->
+                            <Border Background="{DynamicResource TrackBrush}" CornerRadius="10" Padding="3" Margin="0,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton x:Name="AutoRadio" Grid.Column="0" Content="{DynamicResource Auto_Mode}" Style="{StaticResource SegmentedRadio}" IsChecked="True" Checked="A_RadioButton_Checked" />
+                                    <RadioButton x:Name="ManualRadio" Grid.Column="1" Content="{DynamicResource Manual_Mode}" Style="{StaticResource SegmentedRadio}" Checked="M_RadioButton_Checked" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
-                    </ui:ContentDialog>
-                    <!-- 以下这些对话框的正文长度不可控（错误代码 -4 会带上 slmgr 的原始输出，
-                         各语言的长文本也可能撑高），所以放开正文的纵向滚动。
-                         ContentDialog 的模板里本来就有一个 ContentScrollViewer 包着正文，
-                         它的滚动条策略是 {TemplateBinding ScrollViewer.VerticalScrollBarVisibility}，
-                         而默认样式把这个附加属性设成了 Disabled（正文超出直接裁掉），
-                         所以这里显式改成 Auto 即可，不需要再自己套一层 ScrollViewer。
-                         横向仍保持默认的 Disabled，否则 TextBlock 拿到无限宽度就不会自动换行了。
-                         注意：进度类对话框（DialogWait / DialogActProg / DialogWithCancel）不能加，
-                         它们内部用 Height="*" 的行做居中留白，一旦可滚动就会被压成 0 高。 -->
-                    <ui:ContentDialog x:Name="DialogWithOK" Title="Title"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        CloseButtonText="{DynamicResource OK}" DefaultButton="Close">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" TextWrapping="Wrap" Text="Hello World" />
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogHelp" Title="Help"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        CloseButtonText="{DynamicResource OK}" DefaultButton="Close">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" TextWrapping="Wrap" Text="{DynamicResource HelpText}"/>
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogWithExit" Title="{DynamicResource ErrorTitle}"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        CloseButtonText="{DynamicResource Exit}" DefaultButton="Close" CloseButtonClick="Exit_Button_Click">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" TextWrapping="Wrap" Text="{DynamicResource Disconnect_to_server_exit}"/>
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogWithOKToCloseDialog" Title="Title"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        CloseButtonText="{DynamicResource OK}" DefaultButton="Close">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" x:Name="DialogWithOKToCloseDialogText" TextWrapping="Wrap">Text</TextBlock>
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogWithOKToCloseDialogDonate" Title="{DynamicResource Complete}"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        PrimaryButtonText="{DynamicResource DonateBtn}" PrimaryButtonClick="Donate_Button_Click"
-                        CloseButtonText="{DynamicResource Refuse}" DefaultButton="Primary">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" x:Name="DialogWithOKToCloseDialogDonateText" TextWrapping="Wrap" Text="{DynamicResource DonateTextActivated}" />
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogUpdate" Title="{DynamicResource UpdateTitle}"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        PrimaryButtonText="{DynamicResource UpdateNow}" PrimaryButtonClick="UpdateBtn_Click"
-                        SecondaryButtonText="{DynamicResource Ignore}" DefaultButton="Primary">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" x:Name="DialogUpdateText" TextWrapping="Wrap" Text="{DynamicResource UpdateText}" />
-                    </ui:ContentDialog>
-                    <ui:ContentDialog x:Name="DialogUpgradeFullVersion" Title="{DynamicResource UpgradeFullVersionWindowsTitle}"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        PrimaryButtonText="{DynamicResource OK}" PrimaryButtonClick="UpgradeFullVersionWindows_Click"
-                        CloseButtonText="{DynamicResource Cancel}" DefaultButton="Primary">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" TextWrapping="Wrap" Text="{DynamicResource UpgradeFullVersionWindowsText}" />
-                    </ui:ContentDialog>
-                    <!-- 热补丁权益管理：正文里要带上实时检测出来的当前状态，主按钮也要在
-                         “开启权益”和“恢复默认”之间切换，这两处没法写成 {DynamicResource}，
-                         由 RefreshRebootlessUpdateDialog() 在打开对话框前（以及切换语言后）填。
-                         标题和“取消”是固定的，仍旧走 {DynamicResource} 自动跟随语言。 -->
-                    <ui:ContentDialog x:Name="DialogRebootlessUpdate" Title="{DynamicResource RebootlessUpdateTitle}"
-                        d:Visibility="Collapsed"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        PrimaryButtonClick="RebootlessUpdate_Click"
-                        CloseButtonText="{DynamicResource Cancel}" DefaultButton="Primary">
-                        <TextBlock Style="{DynamicResource {x:Static ui:ThemeKeys.BodyTextBlockStyleKey}}" x:Name="DialogRebootlessUpdateText" TextWrapping="Wrap" />
-                    </ui:ContentDialog>
+                    </Border>
+
+                    <!-- 主操作：激活 -->
+                    <Button x:Name="actbtn" Grid.Row="2" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Activate_Button}" Margin="0,14,0,0" Click="Activate_Button_Click" />
+
+                    <!-- 次要操作 -->
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <Button x:Name="installbtn" Style="{StaticResource ActionRowButton}" Margin="0,4,0,0" Click="installbtn_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8AB;" FontSize="13" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{DynamicResource Convert_versions}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="rowChevron1" Grid.Column="4" FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+
+                        <Button x:Name="upgradefullbtn" Style="{StaticResource ActionRowButton}" Margin="0,8,0,0" Click="upgradefullbtn_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE898;" FontSize="13" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{DynamicResource Upgrade_full_version}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="rowChevron2" Grid.Column="4" FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+
+                        <Button x:Name="rebootlessupdatebtn" Style="{StaticResource ActionRowButton}" Margin="0,8,0,0" Click="rebootlessupdatebtn_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoftBrush}">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE81C;" FontSize="13" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{DynamicResource Rebootless_update_management}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="rowChevron3" Grid.Column="4" FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- 底部：当前登录账号 | 仓库入口 -->
+                    <Grid Grid.Row="5" Height="30" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="9" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                                <TextBlock x:Name="AccountInitial" Text="L" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock x:Name="AccountNameText" Grid.Column="2" Text="Losfer" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" MaxWidth="170" TextTrimming="CharacterEllipsis" />
+                            <Button x:Name="AccountLogoutBtn" Grid.Column="4" Style="{StaticResource TextButton}" Content="{DynamicResource AccountLogout}" Click="AccountLogoutBtn_Click" />
+                        </Grid>
+
+                        <Button x:Name="RepoLinkBtn" Grid.Column="2" Style="{StaticResource TextButton}" Content="GitHub" VerticalAlignment="Center" Click="RepoLinkBtn_Click" />
+                    </Grid>
                 </Grid>
-            </Border>
+            </Grid>
+
+            <!-- 首页语言切换下拉菜单（Popup 挂在窗口根部，避免被布局裁剪） -->
+            <Popup x:Name="LangPopup" Placement="Bottom" VerticalOffset="6" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade">
+                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="5" MinWidth="184" TextElement.FontFamily="{DynamicResource UiFontFamily}">
+                    <StackPanel x:Name="LangMenuPanel" />
+                </Border>
+            </Popup>
+
+            <!-- ======================= 统一对话框层（无阴影） ======================= -->
+            <Grid x:Name="DialogOverlay" Grid.Row="0" Grid.RowSpan="2" Background="{DynamicResource OverlayBrush}" Visibility="Collapsed" Panel.ZIndex="100">
+                <Border x:Name="DialogCard" Width="420" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="26,22,26,20" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="DialogCardTranslate" Y="0" />
+                    </Border.RenderTransform>
+                    <StackPanel>
+                        <TextBlock x:Name="DialogTitleText" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                        <ScrollViewer x:Name="DialogMessageScroll" MaxHeight="300" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <TextBlock x:Name="DialogMessageText" FontSize="13" LineHeight="21" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        </ScrollViewer>
+
+                        <StackPanel x:Name="DialogProgressPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                            <controls:Spinner x:Name="DialogSpinner" Width="26" Height="26" HorizontalAlignment="Center" Visibility="Collapsed" />
+                            <ProgressBar x:Name="DialogProgressBar" Style="{StaticResource CleanProgressBar}" Visibility="Collapsed" Margin="0,2,0,0" />
+                            <TextBlock x:Name="DialogProgressText" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="DialogButtonsPanel" Orientation="Horizontal" HorizontalAlignment="Right" Margin="-4,20,-4,0">
+                            <Button x:Name="DialogSecondaryBtn" Style="{StaticResource DialogSubtleButton}" Margin="4,0" Click="DialogSecondaryBtn_Click" />
+                            <Button x:Name="DialogCloseBtn" Style="{StaticResource DialogSubtleButton}" Margin="4,0" Click="DialogCloseBtn_Click" />
+                            <Button x:Name="DialogPrimaryBtn" Style="{StaticResource DialogPrimaryButton}" Margin="4,0" Click="DialogPrimaryBtn_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
-    </Grid>
+    </Border>
 </Window>

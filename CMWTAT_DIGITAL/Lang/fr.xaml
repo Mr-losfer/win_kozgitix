@@ -214,6 +214,72 @@
         Faire un don
     </sys:String>
 
+    <!-- Custom UI (language picker / Losfer login / GitHub update) -->
+    <sys:String x:Key="LanguageSelectTitle">
+        Choisissez votre langue
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        Vous pourrez la changer à tout moment depuis l'écran d'accueil
+    </sys:String>
+    <sys:String x:Key="Continue">
+        Continuer
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        Connexion par code QR
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        Scannez le code QR avec votre compte Losfer pour continuer
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        Scannez le code QR avec Losfer
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        Scanné — confirmez la connexion sur votre téléphone
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        Connexion refusée. Actualisez le code QR et réessayez
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        Le code QR a expiré. Veuillez l'actualiser
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        Erreur réseau. Vérifiez votre connexion et réessayez
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        Connexion réussie
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        Actualiser le code QR
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        Obtention du code QR…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        Code QR valide {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        Se déconnecter
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        Voulez-vous vous déconnecter de ce compte ?
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        Téléchargement de la mise à jour… {0} %
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        Échec du téléchargement de la mise à jour. Réessayez plus tard.
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        Installation de la mise à jour…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        Impossible de remplacer le programme en cours. Téléchargez-le manuellement depuis :
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        Aide
+    </sys:String>
+
+
     <!--
         Attention:
         DO NOT USE ANY Indentation in Preserve Mode, Please!

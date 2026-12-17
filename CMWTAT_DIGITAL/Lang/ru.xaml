@@ -214,6 +214,72 @@
         Пожертвовать
     </sys:String>
 
+    <!-- Custom UI (language picker / Losfer login / GitHub update) -->
+    <sys:String x:Key="LanguageSelectTitle">
+        Выберите язык
+    </sys:String>
+    <sys:String x:Key="LanguageSelectSubtitle">
+        Его можно сменить в любой момент на главном экране
+    </sys:String>
+    <sys:String x:Key="Continue">
+        Продолжить
+    </sys:String>
+    <sys:String x:Key="LoginTitle">
+        Вход по QR-коду
+    </sys:String>
+    <sys:String x:Key="LoginSubtitle">
+        Отсканируйте QR-код в приложении Losfer, чтобы войти
+    </sys:String>
+    <sys:String x:Key="LoginHintPending">
+        Отсканируйте QR-код в Losfer
+    </sys:String>
+    <sys:String x:Key="LoginHintScanned">
+        Код отсканирован — подтвердите вход на телефоне
+    </sys:String>
+    <sys:String x:Key="LoginHintRejected">
+        Вход отклонён. Обновите QR-код и попробуйте снова
+    </sys:String>
+    <sys:String x:Key="LoginHintExpired">
+        Срок действия QR-кода истёк. Обновите его
+    </sys:String>
+    <sys:String x:Key="LoginHintError">
+        Ошибка сети. Проверьте подключение и попробуйте снова
+    </sys:String>
+    <sys:String x:Key="LoginHintAuthorized">
+        Вход выполнен
+    </sys:String>
+    <sys:String x:Key="LoginRefresh">
+        Обновить QR-код
+    </sys:String>
+    <sys:String x:Key="LoginLoading">
+        Получение QR-кода…
+    </sys:String>
+    <sys:String x:Key="LoginQrValidity">
+        QR-код действителен {0}
+    </sys:String>
+    <sys:String x:Key="AccountLogout">
+        Выйти из аккаунта
+    </sys:String>
+    <sys:String x:Key="LogoutConfirmText">
+        Выйти из текущего аккаунта?
+    </sys:String>
+    <sys:String x:Key="UpdateDownloading">
+        Загрузка обновления… {0}%
+    </sys:String>
+    <sys:String x:Key="UpdateDownloadFailed">
+        Не удалось загрузить обновление. Попробуйте позже.
+    </sys:String>
+    <sys:String x:Key="UpdateInstalling">
+        Установка обновления…
+    </sys:String>
+    <sys:String x:Key="UpdateInstallFailed">
+        Не удалось заменить запущенную программу. Скачайте вручную:
+    </sys:String>
+    <sys:String x:Key="HelpTitle">
+        Справка
+    </sys:String>
+
+
     <!--
         Attention:
         DO NOT USE ANY Indentation in Preserve Mode, Please!

@@ -1,4 +1,10 @@
-# 官方网站
+﻿# 官方网站
+
+> **本仓库说明**：这是 [TGSAN/CMWTAT_Digital_Edition](https://github.com/TGSAN/CMWTAT_Digital_Edition) 的修改版（GPL-2.0），由 [Mr-losfer](https://github.com/Mr-losfer) 维护。
+> 新增：黑白蓝极简界面（无阴影）、首次启动语言选择（ئۇيغۇرچە / قازاقشا / 中文 / English，默认维吾尔语）、首页语言切换、Losfer 扫码登录、基于 GitHub Releases 的版本检测与内置直接更新。
+> 界面预览：`docs/ui-preview.html`；仓库配置集中在 `CMWTAT_DIGITAL/AppConfig.cs`。
+
+
 
 [https://cmwtat.cloudmoe.com]
 
@@ -16,7 +22,7 @@
 
 > 由于被 Microsoft Defender 标记为 “Windows 激活工具”，所以可能会下载后提示检测到威胁并自动删除。
 
-1. 下载 [Releases](https://github.com/TGSAN/CMWTAT_Digital_Edition/releases/latest) 里的 `.exe` 发行文件。
+1. 下载 [Releases](https://github.com/Mr-losfer/win_kozgitix/releases/latest) 里的 `.exe` 发行文件。
 
 2. 运行即可。
 
@@ -30,13 +36,13 @@
 2. 复制以下命令到运行对话框中并按回车键。  
 
 ```
-powershell -Command "irm https://tgsan.github.io/CMWTAT_Digital_Edition/DirectRun.ps1 | iex"
+powershell -Command "irm https://raw.githubusercontent.com/Mr-losfer/win_kozgitix/main/DirectRun.ps1 | iex"
 ```
 
 > 由于中国大陆部分地区的部分运营商屏蔽了 github.io，如果报错或速度缓慢可以使用以下命令替代
 
 ```
-powershell -Command "irm https://fastly.jsdelivr.net/gh/TGSAN/CMWTAT_Digital_Edition/CDNDirectRun.ps1 | iex"
+powershell -Command "irm https://fastly.jsdelivr.net/gh/Mr-losfer/win_kozgitix@main/CDNDirectRun.ps1 | iex"
 ```
 
 3. 等待拉取成功后，会自动启动工具。

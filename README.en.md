@@ -1,4 +1,10 @@
-# Official Site
+﻿# Official Site
+
+> **About this repository**: a modified fork of [TGSAN/CMWTAT_Digital_Edition](https://github.com/TGSAN/CMWTAT_Digital_Edition) (GPL-2.0) maintained by [Mr-losfer](https://github.com/Mr-losfer).
+> Added: a flat black/white/blue UI (no shadows), first-run language picker (ئۇيغۇرچە / قازاقشا / 中文 / English, Uyghur by default), in-app language switcher, Losfer QR-code sign-in, and GitHub Releases based update check with built-in self-update.
+> UI preview: `docs/ui-preview.html`; repository settings live in `CMWTAT_DIGITAL/AppConfig.cs`.
+
+
 
 [https://cmwtat.cloudmoe.com]
 
@@ -16,7 +22,7 @@ A Windows 10 and Windows 11 digital license activation tool written in CSharp.
 
 > Since it is flagged by Microsoft Defender as a "Windows activation tool," it may be detected as a threat and automatically deleted after downloading.
 
-1. Download the `.exe` release file from [Releases](https://github.com/TGSAN/CMWTAT_Digital_Edition/releases/latest).  
+1. Download the `.exe` release file from [Releases](https://github.com/Mr-losfer/win_kozgitix/releases/latest).  
 
 2. Run the file directly.  
 
@@ -29,7 +35,7 @@ A Windows 10 and Windows 11 digital license activation tool written in CSharp.
 2. Copy the following command into the Run dialog and press Enter.  
 
 ```
-powershell -Command "irm https://tgsan.github.io/CMWTAT_Digital_Edition/DirectRun.ps1 | iex"
+powershell -Command "irm https://raw.githubusercontent.com/Mr-losfer/win_kozgitix/main/DirectRun.ps1 | iex"
 ```
 
 3. Wait for the fetch to complete, and the tool will start automatically.  
