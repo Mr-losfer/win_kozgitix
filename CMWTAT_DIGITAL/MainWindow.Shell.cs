@@ -17,7 +17,7 @@ namespace CMWTAT_DIGITAL
         // 各页面的窗口高度（无边框窗口，按页面内容设定高度）
         private const double HeightOnboarding = 560;
         private const double HeightLogin = 592;
-        private const double MainBaseHeight = 552;
+        private const double MainBaseHeight = 560;
         private const double MainRowHeight = 60;
 
         private AppSettings settings = null;
